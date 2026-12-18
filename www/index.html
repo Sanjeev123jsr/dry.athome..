@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link id="pwa-manifest" rel="manifest">
-<title>Dry at Home — Unified Customer, Rider GPS & POS App v5 (Jamshedpur)</title>
+<title>Dry at Home — Unified Customer, Rider GPS & POS App v6 (Jamshedpur)</title>
 <style>
   :root {
     --primary: #059669;
@@ -977,7 +977,7 @@
     if (state.role) renderPOS();
     if (state.loggedRider) renderRiderDuty();
     const delOrd = state.orders.find(o => Number(o.stage) === 5 && `${o.id}:5` !== lastNotifiedDeliveredKey);
-    if (delOrd) { lastNotifiedDeliveredKey = `${delOrd.id}:5`; showToast(`✅ Delivered: ${delOrd.id}`); }
+    if (delOrd && state.role) { lastNotifiedDeliveredKey = `${delOrd.id}:5`; showToast(`✅ Delivered: ${delOrd.id}`); }
   }
 
   async function pushConfigToFirebase(key, value) {
@@ -1338,7 +1338,7 @@
   }
 
   function showPosNewOrderAlert(ord) {
-    if (!ord) return;
+    if (!ord || !state.role) return;
     const banner = $("pos-new-order-banner");
     const txt = $("pos-new-order-text");
     if (banner && txt) {
@@ -1355,7 +1355,7 @@
   }
 
   function showPosDeliveredAlert(ord) {
-    if (!ord) return;
+    if (!ord || !state.role) return;
     const banner = $("pos-delivered-banner");
     const txt = $("pos-delivered-text");
     if (banner && txt) {
@@ -1504,7 +1504,7 @@
       state.orderSeq++; save("dah_v6_order_seq",state.orderSeq);
       const ord = { id:`DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`, date:new Date().toLocaleDateString("en-IN"), name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, rider:"Unassigned" };
       state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",state.orders); pushOrderToFirebase(ord); broadcast("orders_updated");
-      knownOrderIds.add(ord.id); $("track-input").value=ord.id; renderTrackedOrder(false); $("btn-copy-sync").classList.remove("hidden"); showPosNewOrderAlert(ord);
+      knownOrderIds.add(ord.id); $("track-input").value=ord.id; renderTrackedOrder(false); $("btn-copy-sync").classList.remove("hidden"); showToast(`✅ Order ${ord.id} booked!`);
       if (act==="bookWhatsApp") { const code="DAH_SYNC:"+btoa(unescape(encodeURIComponent(JSON.stringify(ord)))); window.open(`https://wa.me/919097037207?text=${encodeURIComponent(`*Dry at Home (${ord.id})*\n${name} (${phone}) • ₹${ord.total}\n${code}`)}`,"_blank"); }
       state.basket=[]; $("cust-notes").value=""; renderCatalog(); renderBasket();
     } else if (act==="copyLastSync") {
