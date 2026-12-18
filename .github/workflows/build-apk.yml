@@ -18,7 +18,7 @@ jobs:
           node-version: '20'
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -34,6 +34,8 @@ jobs:
             if [ -d "android/app/src/main/res" ]; then
               rm -rf /tmp/custom_res
               cp -r android/app/src/main/res /tmp/custom_res
+              rm -rf /tmp/custom_res/icon
+              find /tmp/custom_res -type f \( -iname ".jpg" -o -iname ".jpeg" \) -delete
             fi
             rm -rf android
             npx cap add android
@@ -41,6 +43,9 @@ jobs:
               cp -rf /tmp/custom_res/* android/app/src/main/res/
             fi
           fi
+
+          rm -rf android/app/src/main/res/icon
+          find android/app/src/main/res -type f \( -iname ".jpg" -o -iname ".jpeg" \) -delete
 
           npx cap copy android
 
