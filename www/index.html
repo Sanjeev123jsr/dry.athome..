@@ -2,522 +2,1338 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link id="pwa-manifest" rel="manifest">
 <title>Dry at Home — Unified Customer, Rider GPS & POS App v5 (Jamshedpur)</title>
 <style>
   :root {
-    --primary: #059669; --primary-dark: #064e3b; --primary-soft: #d1fae5; --accent: #ea580c;
+    --primary: #059669;
+    --primary-dark: #064e3b;
+    --primary-soft: #d1fae5;
+    --accent: #ea580c;
     --bg: radial-gradient(circle at top left, #fff7ed 0%, #f1f5f9 48%, #ecfdf5 100%);
-    --card: #ffffff; --card-subtle: #fffbf5; --text: #1e293b; --muted: #64748b;
-    --border: #e2e8f0; --danger: #e11d48; --success: #059669; --warn: #d97706; --radius: 16px;
+    --card: rgba(255, 255, 255, 0.96);
+    --card-subtle: #fffbf5;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #e11d48;
+    --success: #059669;
+    --warn: #d97706;
+    --radius: 18px;
+    --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 14px 30px rgba(6, 78, 59, 0.11);
   }
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", system-ui, -apple-system, sans-serif; min-width: 0; }
-  html, body { width: 100%; max-width: 100vw; overflow-x: hidden; background: var(--bg); color: var(--text); line-height: 1.45; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  body { background: var(--bg); background-attachment: fixed; color: var(--text); min-height: 100vh; line-height: 1.5; }
 
   header {
-    background: linear-gradient(120deg, #064e3b 0%, #059669 55%, #ea580c 120%);
-    color: #fff; padding: 14px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    background: linear-gradient(120deg, #064e3b 0%, #059669 52%, #ea580c 115%);
+    color: #fff;
+    padding: 15px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(6, 78, 59, 0.24);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    position: sticky;
+    top: 0;
+    z-index: 50;
   }
-  .brand { display: flex; align-items: center; gap: 10px; flex: 1 1 240px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
   #brand-logo-wrap {
-    width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.22);
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.35rem;
+    width: 46px; height: 46px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.28);
+    display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-size: 1.55rem;
   }
-  .brand h1 { font-size: 1.12rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .brand p { font-size: 0.76rem; opacity: 0.95; }
-  .net-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; background: rgba(255,255,255,0.2); }
+  #brand-logo-wrap svg, #brand-logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .brand h1 { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand p { font-size: 0.78rem; opacity: 0.94; margin-top: 2px; }
+
+  .net-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+    font-size: 0.7rem; font-weight: 700; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.25);
+  }
   .net-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
   .net-pill.offline .net-dot { background: #fbbf24; }
 
-  .container { max-width: 1240px; margin: 12px auto 84px; padding: 0 12px; width: 100%; }
-  .grid-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; align-items: start; }
-  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
-
-  .card { background: var(--card); border-radius: var(--radius); padding: 14px; border: 1px solid var(--border); margin-bottom: 12px; width: 100%; overflow: hidden; }
-  .card h2, .card h3 { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 1rem; }
-
-  .row { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; align-items: center; }
-  .row > input, .row > select, .row > textarea { flex: 1 1 170px; width: auto; min-width: 0; margin: 0; }
-  .row > button { flex: 0 0 auto; white-space: nowrap; }
-  .track-row { display: flex; gap: 8px; width: 100%; align-items: center; }
-  .track-row input { flex: 1 1 auto; min-width: 0; margin: 0; }
-  .track-row button { flex: 0 0 auto; white-space: nowrap; }
-
-  input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.86rem; background: #fff; color: var(--text); margin-bottom: 8px; }
-  button { cursor: pointer; border: none; border-radius: 10px; padding: 9px 13px; font-weight: 700; font-size: 0.84rem; }
+  .nav-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button {
+    cursor: pointer; border: none; border-radius: 9px; padding: 8px 14px; font-weight: 600; font-size: 0.85rem;
+    transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-tab { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); }
+  .btn-tab.active { background: #fff; color: var(--primary-dark); border-color: #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14); }
   .btn-primary { background: var(--primary); color: #fff; }
-  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-accent { background: var(--accent); color: #fff; }
   .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-  .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
-  .btn-tab { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
-  .btn-tab.active { background: #fff; color: var(--primary-dark); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-warn { background: var(--warn); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 7px; }
 
-  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #e0f2fe; color: #0369a1; }
+  .container { max-width: 1280px; margin: 18px auto 32px; padding: 0 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 16px 18px;
+    border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 16px;
+  }
+  .card h2, .card h3, .card h4 { margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .card h2 { font-size: 1.05rem; }
+  .card h3 { font-size: 0.98rem; }
+
+  .garment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 12px; }
+  .g-card {
+    background: linear-gradient(160deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 10px; text-align: center; user-select: none;
+  }
+  .g-card.has-qty { border-color: var(--primary); background: linear-gradient(160deg, #f0fdfa 0%, #ffffff 100%); }
+  .g-icon {
+    width: 46px; height: 46px; margin: 0 auto 8px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary-soft), #e0f2fe); display: flex; align-items: center; justify-content: center; font-size: 1.45rem;
+  }
+  .g-name { font-weight: 700; font-size: 0.83rem; margin-bottom: 3px; min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
+  .g-price { color: var(--primary-dark); font-weight: 800; font-size: 0.92rem; margin-bottom: 8px; }
+  .qty-bar { display: flex; justify-content: center; align-items: center; gap: 9px; }
+  .qty-btn { width: 27px; height: 27px; padding: 0; border-radius: 7px; background: var(--primary); color: #fff; font-weight: 700; }
+
+  input, select, textarea {
+    width: 100%; padding: 8px 11px; border: 1px solid var(--border); border-radius: 9px;
+    font-size: 0.86rem; margin-bottom: 8px; background: #fff; color: var(--text);
+  }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 120px; }
+
+  .summary-line { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 4px 0; }
+  .summary-total { font-size: 1.1rem; font-weight: 800; color: var(--primary-dark); border-top: 2px dashed var(--border); padding-top: 8px; margin-top: 6px; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: #e0f2fe; color: #0369a1; }
   .badge-ok { background: #dcfce7; color: #15803d; }
+  .badge-warn { background: #fef3c7; color: #b45309; }
+  .badge-danger { background: #fee2e2; color: #b91c1c; }
   .hidden { display: none !important; }
 
-  .quote-strip { background: #fff7ed; border: 1px solid #fed7aa; border-left: 4px solid var(--accent); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .fk-cat-chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
-  .fk-cat-chips::-webkit-scrollbar { display: none; }
-  .fk-cat-chip { flex: 0 0 auto; white-space: nowrap; background: #f1f5f9; color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
-  .fk-cat-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .stage-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0 2px; }
+  @media (max-width: 640px) { .stage-bar { grid-template-columns: repeat(3, 1fr); } }
+  .stage-step { padding: 7px 4px; text-align: center; border-radius: 8px; font-size: 0.72rem; font-weight: 700; background: #e2e8f0; color: #475569; }
+  .stage-step.done { background: var(--primary); color: #fff; }
 
-  .garment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; }
-  .g-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; background: #f8fafc; }
-  .g-card.has-qty { border-color: var(--primary); background: #f0fdfa; }
-  .g-icon { font-size: 1.4rem; margin-bottom: 4px; }
-  .g-name { font-size: 0.8rem; font-weight: 700; min-height: 2.2em; display: flex; align-items: center; justify-content: center; }
-  .g-price { font-size: 0.88rem; font-weight: 800; color: var(--primary-dark); margin: 4px 0 6px; }
-  .qty-bar { display: flex; justify-content: center; align-items: center; gap: 8px; }
-  .qty-btn { width: 26px; height: 26px; padding: 0; border-radius: 7px; background: var(--primary); color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 8px 7px; text-align: left; vertical-align: top; }
+  th { background: var(--card-subtle); font-weight: 700; color: #334155; }
 
-  .summary-line { display: flex; justify-content: space-between; font-size: 0.86rem; padding: 4px 0; }
-  .summary-total { font-size: 1.04rem; font-weight: 800; color: var(--primary-dark); border-top: 2px dashed var(--border); padding-top: 8px; margin-top: 6px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--card-subtle); border: 1px solid var(--border); border-radius: 11px; padding: 11px 12px; }
+  .kpi span { font-size: 0.75rem; color: var(--muted); display: block; }
+  .kpi strong { font-size: 1.15rem; color: var(--primary-dark); margin-top: 2px; display: block; }
 
-  .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
   .sub-tab { background: #f1f5f9; color: var(--text); }
   .sub-tab.active { background: var(--primary); color: #fff; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-  th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
-  .rate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
-  .rate-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 9px; padding: 6px 9px; font-size: 0.8rem; }
-  .rate-item input { width: 76px; margin: 0; padding: 4px 6px; text-align: right; }
 
-  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 6px; z-index: 60; }
-  .bnav-btn { background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; font-size: 0.7rem; padding: 4px 10px; position: relative; }
-  .bnav-btn.active { color: var(--primary-dark); background: #f0fdfa; }
-  .bnav-badge { position: absolute; top: 0; right: 4px; background: var(--danger); color: #fff; font-size: 0.62rem; border-radius: 999px; padding: 0 5px; }
+  .rate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: 10px 0; }
+  .rate-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid var(--border); padding: 7px 10px; border-radius: 9px; font-size: 0.82rem; }
+  .rate-item input { width: 80px; margin: 0; padding: 5px 8px; text-align: right; font-weight: 700; }
 
-  .toast-wrap { position: fixed; bottom: 72px; right: 12px; z-index: 120; display: flex; flex-direction: column; gap: 6px; }
-  .toast { background: #0f172a; color: #fff; padding: 9px 12px; border-radius: 10px; font-size: 0.8rem; border-left: 4px solid var(--primary); }
+  .map-wrapper { position: relative; width: 100%; height: 310px; border-radius: 12px; overflow: hidden; border: 2px solid var(--primary); background: #e2e8f0; margin-top: 10px; }
+  .map-wrapper iframe { width: 100%; height: 100%; border: 0; }
+  .pulse-dot { display: inline-block; width: 9px; height: 9px; background: #22c55e; border-radius: 50%; margin-right: 5px; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }
+  .gps-link { display: inline-block; font-size: 0.74rem; color: var(--accent); font-weight: 700; text-decoration: none; margin-top: 3px; }
+
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .filter-pill { background: #f1f5f9; color: var(--text); padding: 5px 11px; font-size: 0.78rem; border-radius: 999px; }
+  .filter-pill.active { background: var(--primary-dark); color: #fff; }
+
+  .toast-wrap { position: fixed; bottom: 18px; right: 18px; z-index: 120; display: flex; flex-direction: column; gap: 8px; max-width: 340px; }
+  .toast { background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; border-left: 4px solid var(--primary); }
+  .toast.warn { border-left-color: var(--warn); }
+  .toast.error { border-left-color: var(--danger); }
+
+  .quote-strip {
+    background: linear-gradient(120deg, #fff7ed 0%, #ecfdf5 100%); border: 1px solid #fed7aa; border-left: 5px solid var(--accent);
+    border-radius: 16px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .quote-text-box { flex: 1; min-width: 220px; }
+  .quote-text { font-size: 0.86rem; font-weight: 700; color: var(--text); font-style: italic; }
+  .quote-author { font-size: 0.74rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .quote-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+  .fk-promo-strip {
+    background: linear-gradient(90deg, #eff6ff 0%, #f0fdfa 100%); border: 1px solid #bfdbfe; border-radius: 12px;
+    padding: 9px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.82rem;
+  }
+  .fk-cat-chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+  .fk-cat-chip { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
+  .fk-cat-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .fk-bottom-nav {
+    display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border);
+    z-index: 60; padding: 6px 8px; justify-content: space-around; align-items: center;
+  }
+  .fk-bnav-btn { background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 10px; font-size: 0.68rem; font-weight: 700; border-radius: 8px; position: relative; }
+  .fk-bnav-btn.active { color: var(--primary-dark); background: #f0fdfa; }
+  .fk-bnav-badge { position: absolute; top: 0; right: 4px; background: var(--danger); color: #fff; font-size: 0.62rem; min-width: 16px; height: 16px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+  .rider-order-card { border: 1px solid var(--border); background: var(--card-subtle); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .rider-order-card.active-ord { border-color: var(--primary); background: #f0fdfa; }
+  .rider-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .rider-kpi { background: var(--card-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; }
+  .rider-kpi span { font-size: 0.7rem; color: var(--muted); display: block; }
+  .rider-kpi strong { font-size: 1.05rem; color: var(--primary-dark); display: block; margin-top: 2px; }
+  .otp-pill { display: inline-block; background: #fef9c3; color: #854d0e; border: 1px dashed #eab308; padding: 2px 7px; border-radius: 6px; font-family: monospace; font-weight: 800; font-size: 0.75rem; }
+
+  @media (max-width: 780px) {
+    body { padding-bottom: 74px; }
+    .fk-bottom-nav { display: flex; }
+    .toast-wrap { bottom: 76px; }
+  }
+  @media print {
+    header, .no-print, .toast-wrap { display: none !important; }
+    body { background: #fff; }
+    .print-area { display: block !important; font-family: monospace; width: 76mm; margin: 0 auto; font-size: 12px; }
+  }
 </style>
 </head>
 <body>
 
-<header>
+<header class="no-print">
   <div class="brand">
-    <div id="brand-logo-wrap">👔</div>
+    <div id="brand-logo-wrap"></div>
     <div>
       <h1>
         <span id="header-shop-name">Dry at Home v5</span>
-        <span id="net-status" class="net-pill"><span class="net-dot"></span><span id="net-status-text">Online</span></span>
+        <span id="net-status" class="net-pill"><span class="net-dot"></span><span id="net-status-text">Offline Ready</span></span>
       </h1>
       <p id="header-shop-sub">Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207</p>
     </div>
   </div>
-  <div class="row" style="width:auto;">
-    <button class="btn-tab active" data-action="tab" data-tab="customer">🛍 Customer</button>
-    <button class="btn-tab hidden" id="nav-pos" data-action="tab" data-tab="pos">🔐 POS</button>
+  <div class="nav-controls">
+    <button class="btn-outline btn-sm hidden" id="btn-install-app" data-action="installPWA">📲 Install App</button>
+    <button class="btn-tab active" data-action="mainTab" data-tab="customer" id="nav-customer">🛍 Customer & Live Track</button>
+    <button class="btn-tab hidden" data-action="mainTab" data-tab="pos" id="nav-pos">🔐 POS Counter (Staff/Owner)</button>
   </div>
 </header>
 
-<main class="container">
-  <section id="sec-customer">
-    <div class="quote-strip">
-      <div>
-        <div id="quote-text" style="font-size:0.84rem;font-weight:700;font-style:italic;">“Freshly pressed clothes carry quiet confidence wherever you go.”</div>
-        <div id="quote-author" style="font-size:0.72rem;color:var(--muted);">— Dry at Home • Jamshedpur</div>
+<div class="container no-print">
+  <section id="section-customer">
+    <div class="quote-strip" id="customer-quote-strip">
+      <div class="quote-text-box">
+        <div class="quote-text" id="active-quote-text">“Jamshedpur walo, thand bht badh gayi hai! Aap rajai ke andar raho, kapde hum wash karke le aayenge!”</div>
+        <div class="quote-author" id="active-quote-author">— Dry at Home • Jamshedpur</div>
       </div>
-      <div style="display:flex;gap:4px;flex-shrink:0;">
-        <button class="btn-outline btn-sm" data-action="prevQuote">‹</button>
-        <button class="btn-outline btn-sm" data-action="nextQuote">›</button>
+      <div class="quote-actions">
+        <button type="button" class="btn-outline btn-sm" data-action="prevQuote">‹</button>
+        <button type="button" class="btn-outline btn-sm" data-action="nextQuote">›</button>
+        <button type="button" class="btn-outline btn-sm" data-action="copyQuote">📋 Copy</button>
       </div>
+    </div>
+
+    <div class="fk-promo-strip">
+      <div><strong>⚡ Express 24-Hr & Free Doorstep Pickup (Min. Order ₹299)</strong> in Kadma, Bistupur, Sakchi, Sonari & across Jamshedpur</div>
+      <span class="badge badge-ok">Code: FIRST20 (20% OFF)</span>
     </div>
 
     <div class="card">
-      <h2><span>📡 Live Order & Rider Tracking</span><span class="badge badge-ok">● CLOUD SYNC</span></h2>
-      <div class="track-row">
-        <input type="text" id="track-input" placeholder="Order ID (DAH-1001) or Phone">
-        <button class="btn-primary" data-action="trackOrder">Track</button>
+      <h2>
+        <span>📡 Live Order & Rider Tracking</span>
+        <span class="badge badge-ok">● OFFLINE + LIVE READY</span>
+      </h2>
+      <div class="row">
+        <input type="text" id="track-input" placeholder="Enter Order ID (e.g. DAH-1001) or Mobile Number" style="margin:0;">
+        <button class="btn-primary" data-action="trackOrder" style="flex:0.35;">Track Order</button>
       </div>
-      <div id="track-output" style="margin-top:8px;font-size:0.84rem;"></div>
+      <div id="track-output"></div>
+
+      <div id="customer-upi-qr-box" class="hidden" style="margin-top:12px;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:12px;">
+        <div class="summary-line" style="margin-bottom:6px;">
+          <strong>📱 Instant UPI Scan & Pay</strong>
+          <span class="badge badge-ok" id="upi-qr-id-badge">UPI</span>
+        </div>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+          <img id="upi-qr-img" alt="UPI QR Code" style="width:138px;height:138px;border-radius:10px;border:1px solid var(--border);background:#fff;padding:4px;">
+          <div style="flex:1;min-width:190px;font-size:0.82rem;">
+            <div><strong>Payee:</strong> <span id="upi-qr-payee">Dry at Home</span></div>
+            <div><strong>UPI ID:</strong> <code id="upi-qr-vpa">9097037207@upi</code></div>
+            <div><strong>Amount:</strong> <strong id="upi-qr-amt" style="color:var(--primary-dark);">₹0</strong></div>
+            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+              <a id="upi-qr-intent-link" href="#" class="btn-primary btn-sm" style="text-decoration:none;">💳 Open UPI App</a>
+              <button type="button" class="btn-outline btn-sm" data-action="copyUpiId">📋 Copy UPI ID</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="customer-history-box" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);">
+        <div class="summary-line" style="margin-bottom:8px;">
+          <strong>📜 My Order History (Sirf Apne Orders)</strong>
+          <span class="badge" id="history-count-badge">0 Orders</span>
+        </div>
+        <div class="row" style="margin-bottom:6px;">
+          <input type="tel" id="history-phone-input" maxlength="14" placeholder="Apna 10-digit Mobile Number dalein" style="margin:0;">
+          <button type="button" class="btn-outline" data-action="loadMyOrderHistory" style="flex:0.45;">🔍 View My Orders</button>
+          <button type="button" class="btn-outline btn-sm" data-action="hideMyOrderHistory" style="flex:0.25;">Hide</button>
+        </div>
+        <div id="history-otp-gate" class="hidden" style="margin-bottom:8px;padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;">
+          <div style="font-size:0.78rem;font-weight:700;color:#92400e;margin-bottom:6px;">
+            🔒 Privacy Check: Apne latest order ka 4-digit OTP dalein (ya <button type="button" class="btn-outline btn-sm" data-action="sendHistoryOtpWA" style="padding:2px 7px;">📲 WhatsApp par OTP mangwayein</button>)
+          </div>
+          <div class="row" style="margin:0;">
+            <input type="tel" id="history-otp-input" maxlength="6" placeholder="4-digit OTP" style="margin:0;">
+            <button type="button" class="btn-primary btn-sm" data-action="verifyHistoryOtp" style="flex:0.45;">Unlock History</button>
+          </div>
+        </div>
+        <div id="history-orders-list"></div>
+      </div>
+
+      <div id="customer-map-box" class="hidden" style="margin-top:12px;">
+        <div class="summary-line">
+          <strong>🗺️ Live Rider GPS Map (Jamshedpur)</strong>
+          <span class="badge badge-ok"><span class="pulse-dot"></span>Live GPS</span>
+        </div>
+        <div class="map-wrapper">
+          <iframe id="customer-live-map" src="https://maps.google.com/maps?q=22.8046,86.1855&z=15&output=embed" loading="lazy"></iframe>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px;font-size:0.8rem;">
+          <span id="customer-map-caption" style="color:var(--muted);">Coords: 22.8046, 86.1855</span>
+          <a id="customer-ext-map" href="https://www.google.com/maps?q=22.8046,86.1855" target="_blank" class="btn-outline btn-sm" style="text-decoration:none;">Open Google Maps ↗</a>
+        </div>
+      </div>
     </div>
 
     <div class="grid-2">
-      <div class="card">
-        <h2><span>👔 24-Garment Dry Clean Catalog</span></h2>
-        <div class="row" style="margin-bottom:8px;">
-          <input type="search" id="catalog-search" placeholder="Search garment...">
-          <button class="btn-outline btn-sm" data-action="toggleLang">हिंदी / Hinglish</button>
+      <div>
+        <div class="card">
+          <h2>
+            <span>👔 24-Garment Dry Clean Catalog</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="search" id="catalog-search" placeholder="Search garment..." style="margin:0;padding:5px 9px;width:155px;font-size:0.8rem;">
+              <button class="btn-outline btn-sm" data-action="toggleLang" id="btn-lang">हिंदी / Hinglish</button>
+            </div>
+          </h2>
+          <div class="fk-cat-chips" id="fk-cat-chips">
+            <button class="fk-cat-chip active" data-action="fkCat" data-cat="all">All (24)</button>
+            <button class="fk-cat-chip" data-action="fkCat" data-cat="daily">Daily & Formal</button>
+            <button class="fk-cat-chip" data-action="fkCat" data-cat="ethnic">Ethnic & Bridal</button>
+            <button class="fk-cat-chip" data-action="fkCat" data-cat="winter">Winter & Home</button>
+            <button class="fk-cat-chip" data-action="fkCat" data-cat="extras">Footwear & Bags</button>
+          </div>
+          <div class="garment-grid" id="garment-grid"></div>
         </div>
-        <div class="fk-cat-chips">
-          <button class="fk-cat-chip active" data-action="cat" data-cat="all">All (24)</button>
-          <button class="fk-cat-chip" data-action="cat" data-cat="daily">Daily & Formal</button>
-          <button class="fk-cat-chip" data-action="cat" data-cat="ethnic">Ethnic & Bridal</button>
-          <button class="fk-cat-chip" data-action="cat" data-cat="winter">Winter & Home</button>
-          <button class="fk-cat-chip" data-action="cat" data-cat="extras">Footwear & Bags</button>
+
+        <div class="card">
+          <h3>➕ Add Custom / Unlisted Garment</h3>
+          <div class="row">
+            <input type="text" id="custom-name" placeholder="Garment Name (e.g. Bridal Saree)" style="margin:0;">
+            <input type="number" id="custom-price" placeholder="Price (₹)" min="1" style="margin:0;max-width:130px;">
+            <button class="btn-accent" data-action="addCustom" style="flex:0.35;">Add</button>
+          </div>
         </div>
-        <div class="garment-grid" id="garment-grid"></div>
       </div>
 
-      <div class="card" id="basket-card">
-        <h2><span>🧺 Pickup Basket</span><button class="btn-outline btn-sm" data-action="clearBasket">Clear</button></h2>
-        <div id="basket-list"></div>
-        <div class="row" style="margin:8px 0;">
-          <select id="service-speed">
-            <option value="standard">Standard (48–72h)</option>
-            <option value="express">Express 24h (+25%)</option>
-          </select>
-          <select id="gst-mode">
-            <option value="none">No GST</option>
-            <option value="gst5">5% GST</option>
-          </select>
-        </div>
-        <div id="bill-box"></div>
-        <div style="margin-top:10px;">
+      <div>
+        <div class="card">
+          <h2>
+            <span>🧺 Pickup Basket</span>
+            <button class="btn-outline btn-sm" data-action="clearBasket">Clear</button>
+          </h2>
+          <div id="basket-list"><p style="color:var(--muted);font-size:0.86rem;">Tap garments from catalog to add.</p></div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">
+          <div class="row" style="margin-bottom:4px;">
+            <div>
+              <label style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:4px;">Service Speed</label>
+              <select id="service-speed" style="margin:0;">
+                <option value="standard">Standard (48–72 Hrs • ₹0)</option>
+                <option value="express">Express 24-Hr (+25%)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:4px;">GST (5%)</label>
+              <select id="gst-mode" style="margin:0;">
+                <option value="none">No GST (₹0)</option>
+                <option value="gst5">Include 5% GST (2.5% CGST + 2.5% SGST)</option>
+              </select>
+            </div>
+          </div>
+          <label style="font-size:0.8rem;font-weight:700;display:block;margin-top:4px;margin-bottom:4px;">Promo Code</label>
+          <div class="row">
+            <input type="text" id="promo-code" value="FIRST20" placeholder="Enter Promo Code" style="margin:0;">
+            <button class="btn-outline" data-action="applyPromo" style="flex:0.35;">Apply</button>
+          </div>
+          <div id="bill-box" style="margin-top:8px;"></div>
+
+          <h4 style="margin-top:14px;">📍 Jamshedpur Doorstep Pickup Details</h4>
           <input type="tel" id="cust-phone" placeholder="Mobile Number (10 digits) *">
+          <div id="repeat-cust-wrap" class="hidden" style="margin-bottom:8px;padding:8px 10px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="same-no-autofill-label" style="font-size:0.78rem;font-weight:700;color:#115e59;">✅ Same Mobile Number Found</span>
+              <button type="button" class="btn-primary btn-sm" id="btn-apply-same-phone" data-action="applySamePhoneMatch">⚡ Auto-Fill Customer</button>
+            </div>
+          </div>
           <input type="text" id="cust-name" placeholder="Customer Name *">
-          <div class="row" style="margin-bottom:8px;">
-            <select id="cust-locality">
-              <option>Kadma</option><option>Shastrinagar</option><option>Bistupur</option>
-              <option>Sonari</option><option>Sakchi</option><option>Mango</option><option>Adityapur</option>
+          <div class="row">
+            <select id="cust-locality" style="margin:0;">
+              <option value="Kadma">Kadma</option><option value="Shastrinagar">Shastrinagar</option>
+              <option value="Bistupur">Bistupur</option><option value="Sonari">Sonari</option>
+              <option value="Sakchi">Sakchi</option><option value="Bagbera">Bagbera</option>
+              <option value="Telco / Golmuri">Telco / Golmuri</option><option value="Mango">Mango</option>
+              <option value="Adityapur">Adityapur</option>
             </select>
-            <select id="cust-slot">
-              <option>Morning (9 AM - 12 PM)</option><option>Afternoon (12 PM - 4 PM)</option><option>Evening (4 PM - 8 PM)</option>
+            <select id="cust-slot" style="margin:0;">
+              <option value="Morning (9 AM - 12 PM)">Morning (9 AM – 12 PM)</option>
+              <option value="Afternoon (12 PM - 4 PM)">Afternoon (12 PM – 4 PM)</option>
+              <option value="Evening (4 PM - 8 PM)">Evening (4 PM – 8 PM)</option>
             </select>
           </div>
-          <input type="text" id="cust-address" placeholder="House / Flat / Landmark Address">
-          <button class="btn-primary" style="width:100%;" data-action="confirmPickup">✅ Confirm Pickup</button>
+          <div class="row" style="margin-top:8px;">
+            <input type="text" id="cust-gps" placeholder="GPS Pin Location" readonly style="margin:0;">
+            <button class="btn-outline" data-action="pinGPS" style="flex:0.55;">📍 Pin My GPS</button>
+          </div>
+          <input type="text" id="cust-address" placeholder="House / Flat / Landmark Address" style="margin-top:8px;">
+          <input type="text" id="cust-notes" placeholder="Fabric / Stain Notes (e.g. Oil stain on collar, delicate zari)">
+          <div id="garment-defect-box" class="hidden" style="margin-top:6px;margin-bottom:6px;padding:9px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;">
+            <div style="font-size:0.78rem;font-weight:700;color:#92400e;margin-bottom:6px;">🏷️ Per-Garment Stain / Tear / Special Note</div>
+            <div id="garment-defect-rows"></div>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <button class="btn-primary" data-action="confirmPickup">✅ Confirm Pickup & Track</button>
+            <button class="btn-success" data-action="bookWhatsApp">💬 Book via WhatsApp</button>
+            <button class="btn-outline hidden" id="btn-copy-sync" data-action="copyLastSync">📋 Copy Sync Code</button>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="sec-rider" class="hidden">
-    <div id="rider-login-card" class="card" style="max-width:440px;margin:12px auto;">
-      <h3>🛵 Rider Mobile OTP Login</h3>
-      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Sirf registered rider apne 10-digit mobile number par OTP verify karke duty orders dekh sakte hain.</p>
-      <input type="tel" id="rider-mobile" maxlength="14" placeholder="e.g. 9835011111">
-      <button class="btn-primary" style="width:100%;" data-action="sendRiderOtp">📲 Send Login OTP</button>
-      <div id="rider-otp-box" class="hidden" style="margin-top:10px;">
-        <div id="rider-otp-msg" style="font-size:0.8rem;font-weight:700;color:var(--primary-dark);margin-bottom:6px;"></div>
-        <input type="tel" id="rider-otp-input" maxlength="6" placeholder="Enter 4-digit OTP" style="text-align:center;">
-        <button class="btn-primary" style="width:100%;" data-action="verifyRiderOtp">🔓 Verify OTP</button>
+  <!-- RIDER OTP LOGIN + DUTY -->
+  <section id="section-rider-only" class="hidden">
+    <div id="rider-login-card" class="card" style="max-width:460px;margin:16px auto;">
+      <div style="text-align:center;margin-bottom:10px;">
+        <div style="font-size:2rem;">🛵</div>
+        <h3 style="justify-content:center;margin-bottom:4px;">Rider Mobile OTP Login</h3>
+        <p style="font-size:0.82rem;color:var(--muted);">Sirf registered rider apne <strong>10-digit Mobile Number</strong> par <strong>OTP</strong> verify karke duty dashboard khol sakte hain.</p>
       </div>
+      <label style="font-size:0.78rem;font-weight:700;display:block;margin-bottom:4px;">Registered Rider Mobile Number *</label>
+      <input type="tel" id="rider-quick-mobile" maxlength="14" placeholder="e.g. 9835011111" style="font-size:0.98rem;font-weight:700;">
+      <button type="button" class="btn-primary" data-action="sendRiderLoginOtp" style="width:100%;">📲 Send Login OTP</button>
+      <div id="rider-otp-step-box" class="hidden" style="padding:10px 12px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:11px;margin-top:10px;">
+        <div id="rider-otp-sent-msg" style="font-size:0.79rem;font-weight:700;color:#115e59;margin-bottom:6px;"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <a id="rider-otp-sms-link" href="#" class="btn-outline btn-sm" style="text-decoration:none;">💬 Send via SMS</a>
+          <a id="rider-otp-wa-link" href="#" target="_blank" class="btn-success btn-sm" style="text-decoration:none;">📲 Send via WhatsApp</a>
+        </div>
+        <input type="tel" id="rider-login-otp-input" maxlength="6" placeholder="Enter 4-digit OTP" style="font-size:1.05rem;font-weight:800;letter-spacing:0.2em;text-align:center;">
+        <button type="button" class="btn-primary" data-action="verifyRiderLoginOtp" style="width:100%;">🔓 Verify OTP & Open Duty</button>
+      </div>
+      <button type="button" class="btn-outline" data-action="lockRiderView" style="width:100%;margin-top:8px;">← Back to Customer View</button>
     </div>
-    <div id="rider-duty" class="card hidden">
-      <h2><span>🛵 <span id="rider-title">Rider Duty</span></span><button class="btn-outline btn-sm" data-action="riderLogout">Logout</button></h2>
-      <div id="rider-orders"></div>
+
+    <div id="rider-duty-dashboard" class="hidden">
+      <div class="card">
+        <h2>
+          <span>🛵 <span id="rider-logged-title">Rider Duty View</span></span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span id="rider-solo-badge" class="badge badge-warn">Standby</span>
+            <button class="btn-outline btn-sm" data-action="riderLogout">Switch Rider</button>
+            <button class="btn-outline btn-sm" data-action="lockRiderView">🔒 Lock</button>
+          </div>
+        </h2>
+        <div id="rider-logged-meta" style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;"></div>
+        <div class="row" style="margin-bottom:10px;padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">
+          <input type="tel" id="rider-active-switch-mobile" maxlength="14" placeholder="Switch Rider Mobile" style="margin:0;padding:6px 10px;font-size:0.82rem;">
+          <button type="button" class="btn-outline btn-sm" data-action="riderSwitchByMobile" style="flex:0.45;">🔄 Switch No.</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;font-size:0.78rem;">
+          <div><strong>Duty Status:</strong> <span id="rider-duty-status-text" class="badge badge-ok">On Duty</span> <span id="rider-last-sync-text" style="color:var(--muted);margin-left:6px;">Sync: Ready</span></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label style="margin:0;display:inline-flex;align-items:center;gap:5px;font-weight:700;"><input type="checkbox" id="rider-require-otp" checked style="width:auto;margin:0;">OTP Check</label>
+            <button class="btn-outline btn-sm" data-action="toggleRiderDuty">Toggle Duty</button>
+          </div>
+        </div>
+        <div class="rider-kpi-grid" id="rider-duty-kpis"></div>
+        <div class="row">
+          <div><label style="font-size:0.78rem;font-weight:700;">Selected Active Order ID</label><select id="rider-solo-order" style="margin:0;"></select></div>
+          <div>
+            <label style="font-size:0.78rem;font-weight:700;">Jamshedpur Checkpoint Preset</label>
+            <select id="rider-solo-preset" style="margin:0;">
+              <option value="">-- Jump to Jamshedpur Area --</option>
+              <option value="22.8046, 86.1855">Kadma / Shastrinagar Hub</option>
+              <option value="22.7925, 86.1842">Bistupur Main Road</option>
+              <option value="22.8152, 86.1780">Sonari Airport Area</option>
+              <option value="22.8056, 86.2029">Sakchi Golchakkar</option>
+              <option value="22.7788, 86.2450">Telco Colony</option>
+              <option value="22.8285, 86.2185">Mango Chowk</option>
+              <option value="22.7875, 86.1550">Adityapur</option>
+            </select>
+          </div>
+          <div><label style="font-size:0.78rem;font-weight:700;">Live Coordinates</label><input type="text" id="rider-solo-coords" value="22.8046, 86.1855" readonly style="margin:0;"></div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn-primary" id="btn-rider-solo-start" data-action="startSoloRiderWatch">📡 Start Live GPS</button>
+          <button class="btn-danger" id="btn-rider-solo-stop" data-action="stopSoloRiderWatch" disabled>⏹ Stop GPS</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn-success" data-action="soloRiderWA">💬 Share Live GPS on WhatsApp</button>
+          <button class="btn-primary" data-action="soloRiderDeliver">✅ Mark Selected Order Delivered</button>
+        </div>
+        <button type="button" id="btn-rider-send-otp" class="btn-outline btn-sm" style="margin-top:8px;" data-action="sendOtpWA">📲 Send OTP to Customer (WhatsApp)</button>
+        <div id="rider-solo-log" style="margin-top:8px;font-size:0.8rem;color:var(--muted);">Ready to broadcast GPS...</div>
+      </div>
+
+      <div class="card">
+        <h2><span>📦 Mujhe Assign Kiye Gaye Orders</span><span class="badge badge-ok" id="rider-assigned-count">0 Orders</span></h2>
+        <div id="rider-assigned-orders-list"></div>
+      </div>
+
+      <div class="card">
+        <h2><span>📍 Live Navigation Map</span></h2>
+        <div class="map-wrapper"><iframe id="rider-solo-map" src="https://maps.google.com/maps?q=22.8046,86.1855&z=16&output=embed" loading="lazy"></iframe></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:0.8rem;">
+          <span style="color:var(--muted);">Hub: Kadma, Shastrinagar, Jamshedpur</span>
+          <a id="rider-solo-ext" href="https://www.google.com/maps/dir/?api=1&destination=22.8046,86.1855" target="_blank" class="btn-primary btn-sm" style="text-decoration:none;">Navigate in Google Maps ↗</a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section id="sec-pos" class="hidden">
-    <div id="pos-gate" class="card" style="max-width:420px;margin:16px auto;text-align:center;">
-      <h3>🔐 POS Counter Access</h3>
-      <input type="password" id="pos-pin" placeholder="Enter PIN" style="text-align:center;">
-      <button class="btn-primary" style="width:100%;" data-action="unlockPOS">Unlock POS</button>
+  <!-- POS COUNTER -->
+  <section id="section-pos" class="hidden">
+    <div id="pos-gate" class="card" style="max-width:440px;margin:24px auto;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:6px;">🔐</div>
+      <h3 style="justify-content:center;">POS Counter Access</h3>
+      <input type="password" id="pos-pin-input" placeholder="Enter PIN" style="text-align:center;font-size:1.1rem;letter-spacing:0.2em;">
+      <button class="btn-primary" data-action="unlockPOS" style="width:100%;">Unlock POS</button>
+      <p style="font-size:0.78rem;color:var(--muted);margin-top:10px;">Staff PIN: <strong id="hint-staff">1111</strong> | Owner PIN: <strong id="hint-owner">1234</strong></p>
     </div>
-    <div id="pos-dash" class="card hidden">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <strong>Role: <span id="pos-role">STAFF</span></strong>
-        <button class="btn-danger btn-sm" data-action="lockPOS">Lock</button>
-      </div>
-      <div class="sub-tabs">
-        <button class="sub-tab active" data-action="sub" data-sub="orders">📋 Orders</button>
-        <button class="sub-tab" data-action="sub" data-sub="quotes">💬 Quotes</button>
-        <button class="sub-tab hidden" id="sub-settings-btn" data-action="sub" data-sub="settings">⚙ Sync, Rates & Riders</button>
-      </div>
-      <div id="pos-sub-orders" style="overflow-x:auto;">
-        <table><thead><tr><th>ID</th><th>Customer</th><th>₹</th><th>Stage</th><th>Rider</th><th></th></tr></thead><tbody id="pos-orders-tbody"></tbody></table>
-      </div>
-      <div id="pos-sub-quotes" class="hidden">
-        <div class="row" style="margin-bottom:8px;">
-          <input type="text" id="new-quote-text" placeholder="New quote...">
-          <input type="text" id="new-quote-author" placeholder="Tag / Author">
-          <button class="btn-primary" data-action="addQuote">+ Add</button>
+
+    <div id="pos-dashboard" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <div>Logged in as: <strong id="pos-role-label">STAFF</strong></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-warn btn-sm" id="btn-switch-owner" data-action="switchToOwner">👑 Switch to Owner PIN</button>
+            <button class="btn-danger btn-sm" data-action="lockPOS">🔒 Lock POS</button>
+          </div>
         </div>
-        <div id="pos-quotes-list"></div>
-      </div>
-      <div id="pos-sub-settings" class="hidden">
-        <div class="row" style="margin-bottom:10px;">
-          <input type="url" id="cfg-fb-url" placeholder="https://your-project-default-rtdb.firebaseio.com">
-          <button class="btn-primary" data-action="saveFb">Save & Sync</button>
+        <div id="pos-new-order-banner" class="hidden" style="background:#f0fdf4;border:1px solid #86efac;color:#14532d;padding:10px 14px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.84rem;">
+          <div><strong>🔔 New Customer Order Received!</strong> <span id="pos-new-order-text"></span></div>
+          <button class="btn-success btn-sm" data-action="dismissNewOrderAlert">Got it</button>
         </div>
-        <div id="fb-status" style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">Polling every 20s</div>
-        <div class="row" style="margin-bottom:8px;">
-          <input type="text" id="r-name" placeholder="Rider Name">
-          <input type="tel" id="r-phone" placeholder="Mobile">
-          <input type="text" id="r-veh" placeholder="Vehicle">
-          <button class="btn-primary" data-action="addRider">+ Rider</button>
+        <div id="pos-delivered-banner" class="hidden" style="background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;padding:10px 14px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.84rem;">
+          <div><strong>✅ Order Delivered by Rider!</strong> <span id="pos-delivered-text"></span></div>
+          <button class="btn-primary btn-sm" data-action="dismissDeliveredAlert">Got it</button>
         </div>
-        <div id="pos-riders-list" style="margin-bottom:12px;"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong>24-Garment Rates</strong>
-          <button class="btn-primary btn-sm" data-action="saveRates">Save & Sync Rates</button>
+        <div class="kpi-grid" id="pos-kpis"></div>
+
+        <div class="sub-tabs">
+          <button class="sub-tab active" data-action="posSubTab" data-sub="orders" id="subbtn-orders">📋 Orders & Live Status</button>
+          <button class="sub-tab" data-action="posSubTab" data-sub="sync" id="subbtn-sync">🔄 Import DAH_SYNC</button>
+          <button class="sub-tab" data-action="posSubTab" data-sub="rider" id="subbtn-rider">🛵 Rider GPS</button>
+          <button class="sub-tab" data-action="posSubTab" data-sub="quotes" id="subbtn-quotes">💬 Quotes</button>
+          <button class="sub-tab hidden" data-action="posSubTab" data-sub="finance" id="subbtn-finance">💰 Finance & Expenses (Owner)</button>
+          <button class="sub-tab hidden" data-action="posSubTab" data-sub="settings" id="subbtn-settings">⚙ PINs, Rates, Logo & Backup (Owner)</button>
         </div>
-        <div class="rate-grid" id="rate-grid"></div>
+
+        <div id="pos-sub-orders">
+          <h3>
+            <span>🚚 Active Orders & Live Tracking Control</span>
+            <input type="search" id="pos-order-search" placeholder="Search Order ID, Name, Phone, Area..." style="margin:0;width:250px;padding:6px 10px;font-size:0.82rem;">
+          </h3>
+          <div class="filter-pills" id="pos-stage-filters">
+            <button class="filter-pill active" data-action="filterOrders" data-filter="all">All Orders</button>
+            <button class="filter-pill" data-action="filterOrders" data-filter="active">Active (In Progress)</button>
+            <button class="filter-pill" data-action="filterOrders" data-filter="unpaid">Payment Due</button>
+            <button class="filter-pill" data-action="filterOrders" data-filter="delivered">Delivered</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Order ID</th><th>Customer & Locality</th><th>Items, Total & Payment</th><th>Live Stage</th><th>Assigned Rider & GPS</th><th>Actions</th></tr></thead>
+              <tbody id="pos-orders-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="pos-sub-quotes" class="hidden">
+          <div class="card" style="background:var(--card-subtle);">
+            <h3>💬 POS Quotes Manager (Add New & Delete)</h3>
+            <div class="row" style="align-items:flex-end;">
+              <div><label style="font-size:0.78rem;font-weight:700;">New Quote / Tagline *</label><input type="text" id="pos-new-quote-text" placeholder="Jamshedpur local quote..." style="margin:0;"></div>
+              <div><label style="font-size:0.78rem;font-weight:700;">Author / Tag</label><input type="text" id="pos-new-quote-author" placeholder="Dry at Home • Jamshedpur" style="margin:0;"></div>
+              <button type="button" class="btn-primary" data-action="addPosQuoteEntry" style="flex:0.45;">+ New Quote</button>
+            </div>
+            <div id="pos-quotes-list" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <div id="pos-sub-sync" class="hidden">
+          <h3>
+            <span>⚡ Fast Customer Order Sync</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-outline btn-sm" data-action="pasteAndSync">📋 Paste & Sync Now</button>
+              <button class="btn-primary btn-sm" data-action="importSync">⚡ Import Order(s)</button>
+            </div>
+          </h3>
+          <textarea id="sync-textarea" rows="4" placeholder="Paste WhatsApp order text or DAH_SYNC:... codes here"></textarea>
+          <div id="sync-status-msg" style="font-size:0.8rem;color:var(--primary-dark);font-weight:600;"></div>
+        </div>
+
+        <div id="pos-sub-rider" class="hidden">
+          <div class="grid-2">
+            <div class="card">
+              <h2><span>🛵 Rider Live GPS Transmitter</span><span id="rider-gps-badge" class="badge badge-warn">Standby</span></h2>
+              <div class="row">
+                <div><label style="font-size:0.78rem;font-weight:700;">Select Rider & Vehicle</label><select id="rider-console-select" style="margin:0;"></select></div>
+                <div><label style="font-size:0.78rem;font-weight:700;">Active Order ID</label><select id="rider-order-select" style="margin:0;"></select></div>
+              </div>
+              <div class="row" style="margin-top:8px;">
+                <div>
+                  <label style="font-size:0.78rem;font-weight:700;">Jamshedpur Checkpoint Preset</label>
+                  <select id="rider-preset-select" style="margin:0;">
+                    <option value="">-- Jump to Jamshedpur Area --</option>
+                    <option value="22.8046, 86.1855">Kadma / Shastrinagar Hub</option>
+                    <option value="22.7925, 86.1842">Bistupur Main Road</option>
+                    <option value="22.8152, 86.1780">Sonari Airport Area</option>
+                    <option value="22.8056, 86.2029">Sakchi Golchakkar</option>
+                    <option value="22.7788, 86.2450">Telco Colony</option>
+                    <option value="22.8285, 86.2185">Mango Chowk</option>
+                    <option value="22.7875, 86.1550">Adityapur</option>
+                  </select>
+                </div>
+                <div><label style="font-size:0.78rem;font-weight:700;">Live Coordinates</label><input type="text" id="rider-console-coords" value="22.8046, 86.1855" readonly style="margin:0;"></div>
+              </div>
+              <div class="row" style="margin-top:10px;">
+                <button class="btn-primary" id="btn-rider-start" data-action="startRiderWatch">📡 Start Live GPS</button>
+                <button class="btn-danger" id="btn-rider-stop" data-action="stopRiderWatch" disabled>⏹ Stop GPS</button>
+              </div>
+              <div class="row" style="margin-top:8px;">
+                <button class="btn-success" data-action="riderConsoleWA">💬 Send Live GPS to Customer WA</button>
+                <button class="btn-outline" data-action="riderConsoleDeliver">✅ Mark Order Delivered</button>
+              </div>
+              <div id="rider-console-log" style="margin-top:10px;font-size:0.8rem;color:var(--muted);">Ready to broadcast GPS...</div>
+            </div>
+            <div class="card">
+              <h2><span>📍 Rider Live Navigation Map</span></h2>
+              <div class="map-wrapper"><iframe id="rider-console-map" src="https://maps.google.com/maps?q=22.8046,86.1855&z=16&output=embed" loading="lazy"></iframe></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:0.8rem;">
+                <span style="color:var(--muted);">Hub: Kadma, Shastrinagar, Jamshedpur</span>
+                <a id="rider-nav-ext" href="https://www.google.com/maps/dir/?api=1&destination=22.8046,86.1855" target="_blank" class="btn-primary btn-sm" style="text-decoration:none;">Navigate in Google Maps ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="pos-sub-finance" class="hidden">
+          <div class="kpi-grid" id="finance-kpis"></div>
+          <div class="card" style="background:var(--card-subtle);">
+            <h3>
+              <span>📅 Daily Profit & Expenses Ledger</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn-accent btn-sm" data-action="exportDailyProfitXLS">📥 Daily Profit (.XLS)</button>
+                <button class="btn-success btn-sm" data-action="exportXLS">📥 Full Report (.XLS)</button>
+              </div>
+            </h3>
+            <div style="overflow-x:auto;">
+              <table><thead><tr><th>Date</th><th>Orders</th><th>Gross Sales</th><th>Collected</th><th>Due</th><th>Expenses</th><th>Net Profit</th></tr></thead><tbody id="daily-profit-tbody"></tbody></table>
+            </div>
+          </div>
+          <h3>🧾 Record Daily Expense</h3>
+          <div class="row">
+            <input type="date" id="exp-date" style="margin:0;max-width:155px;">
+            <input type="text" id="exp-desc" placeholder="Expense Description" style="margin:0;">
+            <input type="number" id="exp-amt" placeholder="Amount (₹)" style="margin:0;max-width:130px;">
+            <select id="exp-cat" style="margin:0;max-width:190px;">
+              <option value="Rider Fuel">Rider Fuel</option><option value="Chemicals & Solvents">Chemicals & Solvents</option>
+              <option value="Electricity & Steam">Electricity & Steam</option><option value="Packaging & Tags">Packaging & Tags</option>
+              <option value="Staff & Misc">Staff & Misc</option>
+            </select>
+            <button class="btn-primary" data-action="addExpense" style="flex:0.4;">+ Add Expense</button>
+          </div>
+          <h3 style="margin-top:16px;"><span>📊 Expense Log</span></h3>
+          <div style="overflow-x:auto;">
+            <table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="exp-tbody"></tbody></table>
+          </div>
+          <div class="card" style="background:var(--card-subtle);margin-top:12px;">
+            <h3><span>🛵 Rider Commission & Payout Settlement</span><span class="badge" id="rider-payout-rate-badge">10% (Min ₹15)</span></h3>
+            <div style="overflow-x:auto;">
+              <table><thead><tr><th>Rider</th><th>Assigned</th><th>Delivered</th><th>Delivered Value</th><th>Earned</th><th>Settled</th><th>Pending</th><th>Action</th></tr></thead><tbody id="rider-payout-tbody"></tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <div id="pos-sub-settings" class="hidden">
+          <div class="card" style="background:var(--card-subtle);">
+            <h3>☁️ Live Cloud Sync (Firebase Realtime DB URL)</h3>
+            <div class="row" style="align-items:flex-end;">
+              <div><label style="font-size:0.78rem;font-weight:700;">Firebase Realtime DB URL</label><input type="url" id="cfg-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com" style="margin:0;"></div>
+              <button class="btn-primary" data-action="saveFirebaseUrl" style="flex:0.45;">Save & Connect</button>
+            </div>
+          </div>
+          <div class="card" style="background:var(--card-subtle);">
+            <h3>💬 App Quotes Manager</h3>
+            <div class="row" style="align-items:flex-end;">
+              <div><label style="font-size:0.78rem;font-weight:700;">Quote Text *</label><input type="text" id="new-quote-text" style="margin:0;"></div>
+              <div><label style="font-size:0.78rem;font-weight:700;">Author / Tag</label><input type="text" id="new-quote-author" style="margin:0;"></div>
+              <button type="button" class="btn-primary" data-action="addQuoteEntry" style="flex:0.45;">+ Add Quote</button>
+            </div>
+            <div id="owner-quotes-list" style="margin-top:10px;"></div>
+          </div>
+          <div class="card" style="background:var(--card-subtle);">
+            <h3>🏪 Shop Profile, Commission & UPI</h3>
+            <div class="row" style="align-items:flex-end;">
+              <div><label style="font-size:0.78rem;font-weight:700;">Shop Name</label><input type="text" id="cfg-shop-name" style="margin:0;"></div>
+              <div><label style="font-size:0.78rem;font-weight:700;">Address & Phone</label><input type="text" id="cfg-shop-sub" style="margin:0;"></div>
+              <div><label style="font-size:0.78rem;font-weight:700;">Commission (%)</label><input type="number" id="cfg-comm-pct" min="0" max="100" style="margin:0;"></div>
+              <div><label style="font-size:0.78rem;font-weight:700;">Min Payout (₹)</label><input type="number" id="cfg-comm-min" min="0" style="margin:0;"></div>
+              <div><label style="font-size:0.78rem;font-weight:700;">UPI ID</label><input type="text" id="cfg-upi-id" style="margin:0;"></div>
+              <button class="btn-primary" data-action="saveShopProfile" style="flex:0.45;">Save Profile</button>
+            </div>
+          </div>
+          <div class="card" style="background:var(--card-subtle);">
+            <h3>🎨 Shop Logo</h3>
+            <div class="row" style="align-items:flex-end;">
+              <div><label style="font-size:0.78rem;font-weight:700;">Logo Mode</label><select id="logo-type-select" style="margin:0;"><option value="svg">Default SVG</option><option value="emoji">Emoji</option><option value="image">Image</option></select></div>
+              <div><label style="font-size:0.78rem;font-weight:700;">Emoji</label><input type="text" id="logo-emoji-input" maxlength="4" style="margin:0;"></div>
+              <div><label style="font-size:0.78rem;font-weight:700;">Upload Logo</label><input type="file" id="logo-file-input" accept="image/*" style="margin:0;padding:5px;"></div>
+              <button class="btn-primary" data-action="saveLogoSettings" style="flex:0.45;">Save Logo</button>
+            </div>
+          </div>
+          <div class="card" style="background:var(--card-subtle);">
+            <h3><span>🏷️ 24-Garment Rates (₹)</span><div style="display:flex;gap:6px;"><button class="btn-outline btn-sm" data-action="resetGarmentRates">Reset</button><button class="btn-primary btn-sm" data-action="saveGarmentRates">💾 Save All Rates</button></div></h3>
+            <div class="rate-grid" id="owner-rate-grid"></div>
+          </div>
+          <div class="card" style="background:var(--card-subtle);">
+            <h3>🔑 Security PINs</h3>
+            <div class="row" style="align-items:flex-end;">
+              <div><label style="font-size:0.78rem;font-weight:700;">Staff PIN</label><input type="text" id="cfg-staff-pin" maxlength="6" style="margin:0;"></div>
+              <div><label style="font-size:0.78rem;font-weight:700;">Owner PIN</label><input type="text" id="cfg-owner-pin" maxlength="6" style="margin:0;"></div>
+              <button class="btn-primary" data-action="updatePINs" style="flex:0.45;">Update PINs</button>
+            </div>
+          </div>
+          <div class="card" style="background:var(--card-subtle);">
+            <h3>🛵 Riders & JSON Backup</h3>
+            <div class="row" style="align-items:flex-end;">
+              <div><label style="font-size:0.78rem;font-weight:700;">Name *</label><input type="text" id="new-rider-name" style="margin:0;"></div>
+              <div><label style="font-size:0.78rem;font-weight:700;">Mobile *</label><input type="tel" id="new-rider-phone" style="margin:0;"></div>
+              <div><label style="font-size:0.78rem;font-weight:700;">Vehicle *</label><input type="text" id="new-rider-vehicle" style="margin:0;text-transform:uppercase;"></div>
+              <button class="btn-primary" data-action="addRiderEntry" style="flex:0.45;">+ Add Rider</button>
+            </div>
+            <div id="owner-riders-list" style="margin-top:10px;"></div>
+            <div class="row" style="margin-top:12px;">
+              <button class="btn-accent" data-action="downloadJSON">⬇ Download JSON Backup</button>
+              <label class="btn-outline" style="text-align:center;cursor:pointer;margin:0;padding:8px 14px;border-radius:9px;font-weight:600;font-size:0.85rem;">⬆ Restore JSON <input type="file" id="restore-json-file" accept=".json" class="hidden"></label>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
-</main>
+</div>
 
-<nav class="bottom-nav">
-  <button class="bnav-btn active" data-action="tab" data-tab="customer"><span>🏠</span><span>Home</span></button>
-  <button class="bnav-btn" data-action="jumpBasket"><span>🧺</span><span>Basket</span><span class="bnav-badge hidden" id="basket-badge">0</span></button>
-  <button class="bnav-btn" data-action="tab" data-tab="rider"><span>🛵</span><span>Rider</span></button>
-  <button class="bnav-btn hidden" id="bnav-pos" data-action="tab" data-tab="pos"><span>🔐</span><span>POS</span></button>
+<nav class="fk-bottom-nav no-print">
+  <button class="fk-bnav-btn active" data-action="mainTab" data-tab="customer" id="bnav-customer"><span>🏠</span><span>Home</span></button>
+  <button class="fk-bnav-btn" data-action="fkJumpBasket" id="bnav-basket"><span>🧺</span><span>Basket</span><span class="fk-bnav-badge hidden" id="bnav-basket-count">0</span></button>
+  <button class="fk-bnav-btn" data-action="fkJumpTrack" id="bnav-track"><span>📡</span><span>Track</span></button>
+  <button class="fk-bnav-btn" data-action="openRiderQuick" id="bnav-rider"><span>🛵</span><span>Rider</span></button>
+  <button class="fk-bnav-btn hidden" data-action="mainTab" data-tab="pos" id="bnav-pos"><span>🔐</span><span>POS</span></button>
 </nav>
-<div class="toast-wrap" id="toasts"></div>
-<footer style="text-align:center;padding:8px 16px 76px;font-size:0.75rem;color:var(--muted);">
-  <span id="secret-pos" style="cursor:pointer;">Dry at Home • Jamshedpur</span>
+
+<div id="toast-wrap" class="toast-wrap no-print" aria-live="polite"></div>
+<footer class="no-print" style="text-align:center;padding:12px 16px 24px;font-size:0.75rem;color:var(--muted);">
+  <span id="pos-secret-trigger" style="cursor:pointer;user-select:none;">Dry at Home • Jamshedpur</span>
 </footer>
+<div id="print-area" class="print-area hidden"></div>
 
 <script>
 (() => {
+  const DEFAULT_SVG = `<svg viewBox="0 0 64 64" fill="none"><path d="M32 10C32 10 27 12 27 16C27 18.5 29.5 20 32 20" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M16 27L32 19L48 27" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 27L13 35L19 38L22 33V50H42V33L45 38L51 35L46 27" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 31C32 31 26 38 26 42C26 45.3 28.7 48 32 48C35.3 48 38 45.3 38 42C38 38 32 31 32 31Z" fill="#38bdf8"/></svg>`;
   const DEFAULT_GARMENTS = [
-    { id:1, en:"Shirt / T-Shirt", hi:"शर्ट / टी-शर्ट", price:60, icon:"👕" },
-    { id:2, en:"Trousers / Jeans", hi:"पैंट / जींस", price:70, icon:"👖" },
-    { id:3, en:"2-Piece Suit", hi:"2-पीस सूट", price:240, icon:"🤵" },
-    { id:4, en:"3-Piece Suit", hi:"3-पीस सूट", price:300, icon:"🕴️" },
-    { id:5, en:"Blazer / Coat", hi:"ब्लेज़र / कोट", price:180, icon:"🧥" },
-    { id:6, en:"Silk Saree", hi:"सिल्क साड़ी", price:160, icon:"🥻" },
-    { id:7, en:"Cotton / Fancy Saree", hi:"कॉटन साड़ी", price:120, icon:"👘" },
-    { id:8, en:"Lehenga (Heavy)", hi:"लहंगा", price:350, icon:"👗" },
-    { id:9, en:"Kurta Pajama Set", hi:"कुर्ता सेट", price:130, icon:"🕌" },
-    { id:10, en:"Salwar Kameez", hi:"सलवार कमीज़", price:120, icon:"👚" },
-    { id:11, en:"Sherwani", hi:"शेरवानी", price:280, icon:"👑" },
-    { id:12, en:"Winter Jacket", hi:"जैकेट", price:190, icon:"🧤" },
-    { id:13, en:"Sweater / Cardigan", hi:"स्वेटर", price:110, icon:"🧶" },
-    { id:14, en:"Shawl / Stole", hi:"शॉल", price:100, icon:"🧣" },
-    { id:15, en:"Single Blanket", hi:"सिंगल कंबल", price:200, icon:"🛏️" },
-    { id:16, en:"Double Blanket", hi:"डबल कंबल", price:300, icon:"🛌" },
-    { id:17, en:"Quilt / Razai", hi:"रजाई", price:320, icon:"🛋️" },
-    { id:18, en:"Bedsheet Set", hi:"बेडशीट", price:120, icon:"🪟" },
-    { id:19, en:"Curtain", hi:"पर्दा", price:110, icon:"🚪" },
-    { id:20, en:"Sofa Cover", hi:"सोफा कवर", price:90, icon:"🪑" },
-    { id:21, en:"Shoes / Sneakers", hi:"जूते", price:150, icon:"👟" },
-    { id:22, en:"Handbag / Bag", hi:"बैग", price:140, icon:"🎒" },
-    { id:23, en:"Soft Toy", hi:"सॉफ्ट टॉय", price:120, icon:"🧸" },
-    { id:24, en:"Tie / Scarf", hi:"टाई", price:40, icon:"👔" }
+    { id:1, en:"Shirt / T-Shirt", hi:"शर्ट / टी-शर्ट", price:60, icon:"👕" }, { id:2, en:"Trousers / Jeans", hi:"पैंट / जींस", price:70, icon:"👖" },
+    { id:3, en:"2-Piece Suit", hi:"2-पीस सूट", price:240, icon:"🤵" }, { id:4, en:"3-Piece Suit", hi:"3-पीस सूट", price:300, icon:"🕴️" },
+    { id:5, en:"Blazer / Coat", hi:"ब्लेज़र / कोट", price:180, icon:"🧥" }, { id:6, en:"Silk Saree", hi:"सिल्क साड़ी", price:160, icon:"🥻" },
+    { id:7, en:"Cotton / Fancy Saree", hi:"कॉटन / फैंसी साड़ी", price:120, icon:"👘" }, { id:8, en:"Lehenga (Heavy)", hi:"भारी लहंगा", price:350, icon:"👗" },
+    { id:9, en:"Kurta Pajama Set", hi:"कुर्ता पजामा सेट", price:130, icon:"🕌" }, { id:10, en:"Salwar Kameez", hi:"सलवार कमीज़", price:120, icon:"👚" },
+    { id:11, en:"Sherwani", hi:"शेरवानी", price:280, icon:"👑" }, { id:12, en:"Winter Jacket", hi:"विंटर जैकेट", price:190, icon:"🧤" },
+    { id:13, en:"Sweater / Cardigan", hi:"स्वेटर / कार्डिगन", price:110, icon:"🧶" }, { id:14, en:"Shawl / Stole", hi:"शॉल / स्टोल", price:100, icon:"🧣" },
+    { id:15, en:"Single Blanket", hi:"सिंगल कंबल", price:200, icon:"🛏️" }, { id:16, en:"Double Blanket", hi:"डबल कंबल", price:300, icon:"🛌" },
+    { id:17, en:"Quilt / Razai", hi:"रजाई", price:320, icon:"🛋️" }, { id:18, en:"Bedsheet Set", hi:"बेडशीट सेट", price:120, icon:"🪟" },
+    { id:19, en:"Curtain (Per Panel)", hi:"पर्दा (प्रति पैनल)", price:110, icon:"🚪" }, { id:20, en:"Sofa Cover (Per Seat)", hi:"सोफा कवर", price:90, icon:"🪑" },
+    { id:21, en:"Shoes / Sneakers", hi:"जूते / स्नीकर्स", price:150, icon:"👟" }, { id:22, en:"Handbag / Backpack", hi:"हैंडबैग / बैग", price:140, icon:"🎒" },
+    { id:23, en:"Soft Toy (Medium)", hi:"सॉफ्ट टॉय", price:120, icon:"🧸" }, { id:24, en:"Tie / Scarf", hi:"टाई / स्कार्फ", price:40, icon:"👔" }
   ];
   const DEFAULT_QUOTES = [
-    { text:"Freshly pressed clothes carry quiet confidence wherever you go.", author:"Dry at Home • Jamshedpur" }
+    { text:"Jamshedpur walo, thand bht badh gayi hai! Itni thand mein kaha jaoge? Aap rajai ke andar raho, kapde hum wash karke le aayenge!", author:"Dry at Home • Jamshedpur" },
+    { text:"Jugsalai, Kadma, Sakchi sab thand se thithur rahe hain! Bahar nikal ke freeze hone se achha hai rajai mein pack ho jao, kapdon ki chinta hum par chhod do.", author:"Dry at Home Care" },
+    { text:"Thand itni hai ki haath nikaalo toh ungliyan bhi bole—bhai rehne de! Rajai ke andar chill karo, dry clean hum kar denge.", author:"Winter Care Quote" },
+    { text:"Aajkal Jamshedpur ki hawa mein AC free mil raha hai! Kaha jaoge itni sardi mein? Rajai odho, garam chai piyo aur kapde humare bharose chhod do.", author:"Dry at Home Promise" },
+    { text:"Bahar nikaloge toh kulfi ban jaoge Jamshedpur walo! Rajai mein raho, kapde hum dho-press karke la denge.", author:"Daily Fun Quote" }
   ];
-  const DEFAULT_RIDERS = ["Ravi Kumar | 9835011111 | JH05-DA-1101"];
-  const CATS = { daily:[1,2,3,4,5,24], ethnic:[6,7,8,9,10,11], winter:[12,13,14,15,16,17,18,19,20], extras:[21,22,23] };
+  const FK_CAT_MAP = { daily:[1,2,3,4,5,24], ethnic:[6,7,8,9,10,11], winter:[12,13,14,15,16,17,18,19,20], extras:[21,22,23] };
   const STAGES = ["Booked","Picked Up","Washing","Steam Press","Out for Delivery","Delivered"];
+  const MIN_ORDER_AMOUNT = 299;
+  const DEFAULT_FIREBASE_DB_URL = "https://dry-at-home-default-rtdb.firebaseio.com";
   const $ = id => document.getElementById(id);
 
-  function loadArray(k, fallback) {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(k));
-      return Array.isArray(parsed) && parsed.length ? parsed : fallback.slice();
-    } catch {
-      return fallback.slice();
-    }
-  }
-  function load(k, d) {
-    try {
-      const raw = localStorage.getItem(k);
-      return raw === null ? d : JSON.parse(raw);
-    } catch {
-      return d;
-    }
-  }
-  function save(k, v) {
-    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
-  }
+  const load = (k, d) => { try { const r = localStorage.getItem(k); return r === null ? d : JSON.parse(r); } catch { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+  const showToast = (msg, type="info") => {
+    const wrap = $("toast-wrap"); if (!wrap) return;
+    const el = document.createElement("div"); el.className = `toast ${type}`; el.textContent = msg; wrap.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  };
+  const normalizePhoneKey = p => {
+    const d = String(p || "").replace(/\D+/g, "");
+    return d.length > 10 && (d.startsWith("91") || d.startsWith("0")) ? d.slice(-10) : d;
+  };
+  const parseRiderParts = str => {
+    if (!str || str === "Unassigned") return { name:"Unassigned", phone:"", vehicle:"" };
+    const p = str.includes("|") ? str.split("|") : str.split("-");
+    return { name:(p[0]||"").trim(), phone:(p[1]||"").trim(), vehicle:(p[2]||"").trim() };
+  };
+  const formatRiderDisplay = r => [r.name, r.phone, r.vehicle].filter(Boolean).join(" | ");
+
+  const initialOrders = load("dah_v6_orders", []);
+  const maxSeq = initialOrders.reduce((m, o) => { const mm = String(o.id||"").match(/DAH-(\d+)/); return mm ? Math.max(m, Number(mm[1])) : m; }, 1000);
 
   let state = {
-    lang:"en", cat:"all", q:"", basket:[], role:null, loggedRider:null, quoteIdx:0, otp:null,
-    garments: loadArray("dah_v7_garments", DEFAULT_GARMENTS),
-    riders: loadArray("dah_v6_riders", DEFAULT_RIDERS),
-    quotes: loadArray("dah_v7_quotes", DEFAULT_QUOTES),
-    orders: load("dah_v6_orders", []),
-    seq: Number(load("dah_v6_seq", 1000)) || 1000,
-    pins: { staff:"1111", owner:"1234" }
+    lang:"en", fkCat:"all", promoApplied:false, catalogQuery:"", orderFilter:"all", orderSearch:"",
+    shop: load("dah_v6_shop", { name:"Dry at Home v5", sub:"Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207", upi:"9097037207@upi", commPct:10, commMin:15 }),
+    garments: (() => { const g = load("dah_v7_garments", DEFAULT_GARMENTS); return Array.isArray(g) && g.length ? g : DEFAULT_GARMENTS.slice(); })(),
+    quotes: (() => { const q = load("dah_v7_quotes", DEFAULT_QUOTES); return Array.isArray(q) && q.length ? q : DEFAULT_QUOTES.slice(); })(),
+    logo: load("dah_v6_logo", { type:"svg", emoji:"👔", dataUrl:"" }),
+    pins: load("dah_v6_pins", { staff:"1111", owner:"1234" }),
+    riders: load("dah_v6_riders", ["Ravi Kumar | 9835011111 | JH05-DA-1101", "Amit Sharma | 9835022222 | JH05-DA-2204"]),
+    orders: initialOrders, expenses: load("dah_v6_expenses", []), orderSeq: load("dah_v6_order_seq", maxSeq),
+    riderSettlements: load("dah_v6_rider_settlements", {}),
+    basket:[], role:null, loggedRider:null, lastOrderForSync:null
   };
 
-  function toast(msg) {
-    const wrap = $("toasts");
-    if (!wrap) return;
-    const el = document.createElement("div");
-    el.className = "toast";
-    el.textContent = msg;
-    wrap.appendChild(el);
-    setTimeout(() => el.remove(), 2400);
-  }
-  function dbUrl() {
-    const u = (localStorage.getItem("dah_fb_url") || "https://dry-at-home-default-rtdb.firebaseio.com").trim().replace(/\/+$/, "");
-    return /^https?:\/\//i.test(u) ? u : "";
-  }
-  async function pushConfig() {
-    if (!navigator.onLine || !dbUrl()) return;
-    try {
-      await fetch(`${dbUrl()}/config.json`, {
-        method:"PUT",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({ garments:state.garments, riders:state.riders, quotes:state.quotes })
-      });
-    } catch {}
-  }
-  async function pullAll() {
-    if (!navigator.onLine || !dbUrl()) return;
-    try {
-      const [cRes, oRes] = await Promise.all([
-        fetch(`${dbUrl()}/config.json`, { cache:"no-store" }),
-        fetch(`${dbUrl()}/orders.json`, { cache:"no-store" })
-      ]);
-      if (cRes.ok) {
-        const c = await cRes.json();
-        if (c && typeof c === "object") {
-          if (Array.isArray(c.garments) && c.garments.length) { state.garments = c.garments; save("dah_v7_garments", state.garments); }
-          if (Array.isArray(c.riders) && c.riders.length) { state.riders = c.riders; save("dah_v6_riders", state.riders); }
-          if (Array.isArray(c.quotes) && c.quotes.length) { state.quotes = c.quotes; save("dah_v7_quotes", state.quotes); }
-        }
-      }
-      if (oRes.ok) {
-        const o = await oRes.json();
-        if (o && typeof o === "object") {
-          state.orders = Object.entries(o).map(([k, v]) => ({ ...v, id: v.id || k }));
-          save("dah_v6_orders", state.orders);
-        }
-      }
-      renderCatalog(); renderBasket(); renderQuotes();
-      if (state.role) renderPOS();
-      if ($("fb-status")) $("fb-status").textContent = "Synced: " + new Date().toLocaleTimeString("en-IN");
-    } catch {}
+  let quoteIndex = 0, unlockedHistoryPhoneKey = "", pendingRiderOtpChallenge = null, matchedSamePhoneCustomer = null;
+  let riderWatchId = null, soloRiderWatchId = null, orderStreamSource = null, orderPollTimer = null, deferredPrompt = null, lastNotifiedDeliveredKey = "";
+  const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("dah_v9_live_sync") : null;
+  const broadcast = type => { if (syncChannel) try { syncChannel.postMessage({ type, ts:Date.now() }); } catch {} };
+
+  const isOrderAssignedToRider = (o, rStr) => {
+    if (!o || !rStr || !o.rider || String(o.rider).toLowerCase() === "unassigned") return false;
+    const tp = parseRiderParts(rStr), op = parseRiderParts(o.rider);
+    const tPh = normalizePhoneKey(tp.phone || rStr), oPh = normalizePhoneKey(op.phone || o.rider);
+    if (tPh && oPh && tPh === oPh) return true;
+    const tN = (tp.name || rStr).toLowerCase(), oN = (op.name || o.rider).toLowerCase();
+    return Boolean(tN && oN && (tN === oN || String(o.rider).toLowerCase().includes(tN)));
+  };
+
+  const ensureOrderOtp = o => {
+    if (!o) return "1234";
+    if (!o.otp) { const n = (Number(String(o.id||"1234").replace(/\D+/g,"")||1234)*73+1047)%9000+1000; o.otp = String(n); }
+    return String(o.otp);
+  };
+
+  const verifyOtpIfRequired = (o, label) => {
+    if (!$("rider-require-otp") || !$("rider-require-otp").checked) return true;
+    const exp = ensureOrderOtp(o);
+    const ent = prompt(`Customer OTP dalein (${o.id} — ${o.name})\n(OTP: ${exp})`);
+    if (ent === null) return false;
+    if (ent.trim() !== exp) { showToast(`Galat OTP (${exp})`, "error"); return false; }
+    showToast(`OTP verified for ${label}!`); return true;
+  };
+
+  const mapUrlForOrder = o => (o.gps && o.gps.includes(","))
+    ? `https://www.google.com/maps?q=${encodeURIComponent(o.gps.trim())}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([o.address,o.locality,"Jamshedpur"].filter(Boolean).join(", "))}`;
+
+  const upiLinkForOrder = o => `upi://pay?pa=${encodeURIComponent(state.shop.upi||"9097037207@upi")}&pn=${encodeURIComponent(state.shop.name||"Dry at Home")}&am=${o.total}&cu=INR&tn=${encodeURIComponent("Order "+o.id)}`;
+
+  const getFirebaseUrl = () => {
+    let u = (localStorage.getItem("dah_v6_firebase_url") || DEFAULT_FIREBASE_DB_URL).trim().replace(/^"+|"+$/g,"").replace(/\/+$/,"");
+    const m = u.match(/\/database\/([^/]+)\/data/i); if (m) u = `https://${m[1]}.firebaseio.com`;
+    return /^https?:\/\//i.test(u) && !u.includes("YOUR_DB_URL") ? u : DEFAULT_FIREBASE_DB_URL;
+  };
+
+  async function pushOrderToFirebase(ord) {
+    if (!ord || !ord.id || !navigator.onLine) return;
+    try { await fetch(`${getFirebaseUrl()}/orders/${encodeURIComponent(ord.id)}.json`, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(ord) }); } catch {}
   }
 
-  function renderQuotes() {
-    try {
-      const list = state.quotes.length ? state.quotes : DEFAULT_QUOTES;
-      const q = list[state.quoteIdx % list.length];
-      $("quote-text").textContent = `“${q.text}”`;
-      $("quote-author").textContent = `— ${q.author || "Dry at Home"}`;
-      $("pos-quotes-list").innerHTML = state.quotes.map((x, i) =>
-        `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:0.8rem;"><span>${x.text}</span><button class="btn-danger btn-sm" data-action="delQuote" data-idx="${i}">✕</button></div>`
-      ).join("");
-    } catch {}
+  function applyStreamSnapshot(path, data) {
+    const clean = String(path||"/").replace(/^\/+|\/+$/g,"");
+    if (!clean) {
+      const arr = [];
+      if (data && typeof data === "object") {
+        for (const [k, v] of Object.entries(data)) {
+          if (v && typeof v === "object") {
+            const id = v.id || k; arr.push({ ...v, id });
+            const m = String(id).match(/DAH-(\d+)/); if (m) state.orderSeq = Math.max(state.orderSeq, Number(m[1]));
+          }
+        }
+      }
+      arr.sort((a,b) => Number((String(b.id).match(/DAH-(\d+)/)||[])[1]||0) - Number((String(a.id).match(/DAH-(\d+)/)||[])[1]||0));
+      state.orders = arr;
+    } else {
+      const seg = clean.split("/"), ord = state.orders.find(x => x.id === seg[0]);
+      if (seg.length === 1) {
+        const i = state.orders.findIndex(x => x.id === seg[0]);
+        if (!data) { if (i > -1) state.orders.splice(i,1); }
+        else if (i > -1) state.orders[i] = { ...data, id: data.id || seg[0] };
+        else state.orders.unshift({ ...data, id: data.id || seg[0] });
+      } else if (ord) {
+        let t = ord; for (let i=1;i<seg.length-1;i++) t = t[seg[i]] = t[seg[i]] || {};
+        t[seg[seg.length-1]] = data;
+      }
+    }
+    save("dah_v6_orders", state.orders); save("dah_v6_order_seq", state.orderSeq);
+    renderTrackedOrder(false);
+    if (unlockedHistoryPhoneKey) renderMyOrderHistory(unlockedHistoryPhoneKey, false);
+    if (state.role) renderPOS();
+    if (state.loggedRider) renderRiderAssignedOrders();
+    const delOrd = state.orders.find(o => Number(o.stage) === 5 && `${o.id}:5` !== lastNotifiedDeliveredKey);
+    if (delOrd) { lastNotifiedDeliveredKey = `${delOrd.id}:5`; showToast(`✅ Delivered: ${delOrd.id}`); }
   }
+
+  async function pullOrdersFromFirebase() {
+    if (!navigator.onLine) return;
+    try { const r = await fetch(`${getFirebaseUrl()}/orders.json`, { cache:"no-store" }); if (r.ok) applyStreamSnapshot("/", await r.json()); } catch {}
+  }
+
+  function startFirebaseSync() {
+    pullOrdersFromFirebase();
+    if (orderPollTimer) clearInterval(orderPollTimer);
+    orderPollTimer = setInterval(pullOrdersFromFirebase, 8000);
+    if (orderStreamSource) { orderStreamSource.close(); orderStreamSource = null; }
+    if (!navigator.onLine) return;
+    const es = new EventSource(`${getFirebaseUrl()}/orders.json`);
+    orderStreamSource = es;
+    const onEv = ev => { try { const p = JSON.parse(ev.data); applyStreamSnapshot(p.path, p.data); } catch {} };
+    es.addEventListener("put", onEv); es.addEventListener("patch", onEv); es.onerror = () => { if (!navigator.onLine) es.close(); };
+  }
+
+  function syncBottomNav() {
+    const qty = state.basket.reduce((s,i)=>s+i.qty,0);
+    if ($("bnav-basket-count")) { $("bnav-basket-count").textContent = String(qty); $("bnav-basket-count").classList.toggle("hidden", qty<=0); }
+    if ($("bnav-pos")) $("bnav-pos").classList.toggle("hidden", $("nav-pos").classList.contains("hidden"));
+    $("bnav-customer").classList.toggle("active", !$("section-customer").classList.contains("hidden"));
+    $("bnav-rider").classList.toggle("active", !$("section-rider-only").classList.contains("hidden"));
+    $("bnav-pos").classList.toggle("active", !$("section-pos").classList.contains("hidden"));
+  }
+
+  function renderHeader() {
+    $("header-shop-name").textContent = state.shop.name || "Dry at Home v5";
+    $("header-shop-sub").textContent = state.shop.sub || "Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207";
+    const w = $("brand-logo-wrap");
+    w.innerHTML = state.logo.type === "emoji" ? `<span>${state.logo.emoji||"👔"}</span>` : (state.logo.type === "image" && state.logo.dataUrl ? `<img src="${state.logo.dataUrl}" alt="Logo">` : DEFAULT_SVG);
+  }
+
+  function renderQuotesWidget() {
+    if (!state.quotes.length) state.quotes = DEFAULT_QUOTES.slice();
+    quoteIndex = ((quoteIndex % state.quotes.length) + state.quotes.length) % state.quotes.length;
+    const q = state.quotes[quoteIndex];
+    $("active-quote-text").textContent = `“${q.text}”`;
+    $("active-quote-author").textContent = `— ${q.author || "Dry at Home • Jamshedpur"}`;
+  }
+
   function renderCatalog() {
-    try {
-      const ids = state.cat !== "all" ? CATS[state.cat] : null;
-      const list = (ids ? state.garments.filter(g => ids.includes(g.id)) : state.garments)
-        .filter(g => !state.q || g.en.toLowerCase().includes(state.q) || g.hi.toLowerCase().includes(state.q));
-      $("garment-grid").innerHTML = list.map(g => {
-        const qty = (state.basket.find(b => b.id === g.id) || {}).qty || 0;
-        return `<div class="g-card ${qty ? "has-qty" : ""}"><div class="g-icon">${g.icon}</div><div class="g-name">${state.lang === "hi" ? g.hi : g.en}</div><div class="g-price">₹${g.price}</div><div class="qty-bar"><button class="qty-btn" data-action="dec" data-id="${g.id}">−</button><strong>${qty}</strong><button class="qty-btn" data-action="inc" data-id="${g.id}">+</button></div></div>`;
-      }).join("");
-      const cnt = state.basket.reduce((s, i) => s + i.qty, 0);
-      $("basket-badge").textContent = cnt;
-      $("basket-badge").classList.toggle("hidden", !cnt);
-    } catch {}
+    const q = state.catalogQuery.trim().toLowerCase();
+    const ids = state.fkCat !== "all" ? (FK_CAT_MAP[state.fkCat] || []) : null;
+    const list = (ids ? state.garments.filter(g => ids.includes(g.id)) : state.garments).filter(g => !q || g.en.toLowerCase().includes(q) || g.hi.toLowerCase().includes(q));
+    $("garment-grid").innerHTML = list.length ? list.map(g => {
+      const qty = (state.basket.find(b => b.id === g.id) || {}).qty || 0;
+      return `<div class="g-card ${qty?"has-qty":""}"><div class="g-icon">${g.icon}</div><div class="g-name">${state.lang==="hi"?g.hi:g.en}</div><div class="g-price">₹${g.price}</div><div class="qty-bar"><button class="qty-btn" data-action="dec" data-id="${g.id}">−</button><strong>${qty}</strong><button class="qty-btn" data-action="inc" data-id="${g.id}">+</button></div></div>`;
+    }).join("") : `<p style="color:var(--muted);grid-column:1/-1;">No matching garments found.</p>`;
+    syncBottomNav();
   }
+
+  function calcBill() {
+    const baseSub = state.basket.reduce((s,i)=>s+i.price*i.qty,0);
+    const isExpress = $("service-speed").value === "express";
+    const expressFee = isExpress ? Math.round(baseSub*0.25) : 0;
+    const sub = baseSub + expressFee;
+    const disc = state.promoApplied ? Math.round(sub*0.20) : 0;
+    const gst = $("gst-mode").value === "gst5" ? Math.round((sub-disc)*0.05) : 0;
+    return { baseSub, expressFee, sub, disc, gst, total:sub-disc+gst, isExpress };
+  }
+
+  function getDefectMap() {
+    const m = {};
+    document.querySelectorAll(".garment-defect-inp").forEach(i => { if (i.dataset.gkey && i.value.trim()) m[i.dataset.gkey] = i.value.trim(); });
+    return m;
+  }
+
   function renderBasket() {
-    try {
-      const sub = state.basket.reduce((s, i) => s + i.price * i.qty, 0);
-      const exp = $("service-speed").value === "express" ? Math.round(sub * 0.25) : 0;
-      const gst = $("gst-mode").value === "gst5" ? Math.round((sub + exp) * 0.05) : 0;
-      $("basket-list").innerHTML = state.basket.length
-        ? state.basket.map(i => `<div class="summary-line"><span>${i.name} × ${i.qty}</span><strong>₹${i.price * i.qty}</strong></div>`).join("")
-        : `<div style="color:var(--muted);font-size:0.82rem;">Tap garments to add.</div>`;
-      $("bill-box").innerHTML = `<div class="summary-line summary-total"><span>Total</span><span>₹${sub + exp + gst}</span></div>`;
-    } catch {}
+    const prev = getDefectMap();
+    $("basket-list").innerHTML = state.basket.length
+      ? state.basket.map(i => `<div class="summary-line"><span>${i.name} × ${i.qty}</span><strong>₹${i.price*i.qty}</strong></div>`).join("")
+      : `<p style="color:var(--muted);font-size:0.86rem;">Tap garments from catalog to add.</p>`;
+    const b = calcBill(), rem = Math.max(0, MIN_ORDER_AMOUNT - b.total);
+    $("bill-box").innerHTML = `
+      <div class="summary-line"><span>Garment Subtotal</span><span>₹${b.baseSub}</span></div>
+      ${b.expressFee?`<div class="summary-line" style="color:var(--accent);"><span>Express 24-Hr (+25%)</span><span>+₹${b.expressFee}</span></div>`:""}
+      ${b.disc?`<div class="summary-line" style="color:var(--success);"><span>FIRST20 (20%)</span><span>−₹${b.disc}</span></div>`:""}
+      <div class="summary-line"><span>GST (5%)</span><span>₹${b.gst}</span></div>
+      <div class="summary-line summary-total"><span>Total Payable</span><span>₹${b.total}</span></div>
+      <div style="margin-top:8px;padding:6px 10px;border-radius:9px;font-size:0.78rem;font-weight:700;${rem>0?"background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;":"background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;"}">
+        ${rem>0?`⚠️ Minimum order ₹${MIN_ORDER_AMOUNT} hai (₹${rem} aur add karein).`:`✅ Minimum order ₹${MIN_ORDER_AMOUNT} complete!`}
+      </div>`;
+    const box = $("garment-defect-box"), wrap = $("garment-defect-rows");
+    if (!state.basket.length) { box.classList.add("hidden"); wrap.innerHTML = ""; }
+    else {
+      box.classList.remove("hidden");
+      const rows = [];
+      state.basket.forEach(it => {
+        for (let i=1;i<=Math.min(Number(it.qty||1),10);i++) {
+          const k = `${it.name} #${i}`;
+          rows.push(`<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;"><span style="font-size:0.75rem;font-weight:700;min-width:118px;">${k}</span><input type="text" class="garment-defect-inp" data-gkey="${k}" value="${(prev[k]||"").replace(/"/g,"&quot;")}" placeholder="Stain / tear / note..." style="margin:0;padding:5px 8px;font-size:0.78rem;"></div>`);
+        }
+      });
+      wrap.innerHTML = rows.join("");
+    }
+    syncBottomNav();
   }
+
+  function renderUpiQr(ord) {
+    const box = $("customer-upi-qr-box");
+    if (!ord || ord.paid) { box.classList.add("hidden"); return; }
+    const vpa = (state.shop.upi || "9097037207@upi").trim(), payee = (state.shop.name || "Dry at Home").trim();
+    const link = `upi://pay?pa=${encodeURIComponent(vpa)}&pn=${encodeURIComponent(payee)}&am=${encodeURIComponent(ord.total)}&cu=INR&tn=${encodeURIComponent("Order "+ord.id)}`;
+    box.classList.remove("hidden");
+    $("upi-qr-id-badge").textContent = ord.id; $("upi-qr-payee").textContent = payee; $("upi-qr-vpa").textContent = vpa;
+    $("upi-qr-amt").textContent = `₹${ord.total}`; $("upi-qr-intent-link").href = link;
+    $("upi-qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(link)}`;
+  }
+
+  function renderTrackedOrder(showNotFound=false) {
+    const q = $("track-input").value.trim().toLowerCase(); if (!q) return;
+    const matches = state.orders.filter(o => o.id.toLowerCase()===q || normalizePhoneKey(o.phone)===normalizePhoneKey(q));
+    if (!matches.length) {
+      if (showNotFound) $("track-output").innerHTML = `<p style="color:var(--danger);margin-top:8px;font-size:0.86rem;">Order not found.</p>`;
+      $("customer-upi-qr-box").classList.add("hidden"); return;
+    }
+    $("track-output").innerHTML = matches.map(ord => `
+      <div style="margin-top:10px;padding:12px;background:var(--card-subtle);border-radius:11px;border:1px solid var(--border);">
+        <div class="summary-line"><strong>${ord.id} — ${ord.name}</strong><div style="display:flex;gap:6px;flex-wrap:wrap;">${ord.paid?`<span class="badge badge-ok">PAID</span>`:`<a href="${upiLinkForOrder(ord)}" class="badge badge-warn" style="text-decoration:none;">💳 Pay ₹${ord.total}</a>`}<span class="badge">${STAGES[ord.stage]}</span></div></div>
+        <small>Rider: <strong>${ord.rider}</strong> | Slot: ${ord.slot||"Standard"} | Total: ₹${ord.total}</small>
+        <div class="stage-bar">${STAGES.map((s,i)=>`<div class="stage-step ${i<=ord.stage?"done":""}">${s}</div>`).join("")}</div>
+        ${ord.garmentNotes && Object.keys(ord.garmentNotes).length ? `<div style="margin-top:6px;font-size:0.76rem;color:#92400e;">🏷️ ${Object.entries(ord.garmentNotes).map(([k,v])=>`${k}: ${v}`).join(" | ")}</div>` : ""}
+      </div>`).join("");
+    renderUpiQr(matches[0]);
+    const coords = (matches[0].riderLiveGps && matches[0].riderLiveGps.includes(",")) ? matches[0].riderLiveGps : ((matches[0].gps && matches[0].gps.includes(",")) ? matches[0].gps : "22.8046, 86.1855");
+    const clean = coords.replace(/\s+/g,"");
+    $("customer-map-box").classList.remove("hidden");
+    $("customer-live-map").src = `https://maps.google.com/maps?q=${clean}&z=15&output=embed`;
+    $("customer-map-caption").textContent = `Location: ${coords} (${matches[0].rider})`;
+    $("customer-ext-map").href = `https://www.google.com/maps?q=${clean}`;
+  }
+
+  function renderMyOrderHistory(rawPhone, requireOtp=true) {
+    const pKey = normalizePhoneKey(rawPhone);
+    const orders = pKey.length>=10 ? state.orders.filter(o => normalizePhoneKey(o.phone)===pKey) : [];
+    const listEl = $("history-orders-list"), badgeEl = $("history-count-badge"), gate = $("history-otp-gate");
+    if (!orders.length) {
+      badgeEl.textContent = "0 Orders"; gate.classList.add("hidden");
+      listEl.innerHTML = `<p style="color:${pKey.length>=10?"var(--danger)":"var(--muted)"};font-size:0.8rem;">${pKey.length>=10?`Is number (${pKey}) se koi order nahi mila.`:`10-digit mobile number dalein.`}</p>`;
+      return;
+    }
+    if (requireOtp && orders[0].otp && unlockedHistoryPhoneKey !== pKey) {
+      badgeEl.textContent = `${orders.length} Found (Locked)`; gate.classList.remove("hidden");
+      listEl.innerHTML = `<p style="color:var(--muted);font-size:0.8rem;">Privacy ke liye OTP verify karein.</p>`; return;
+    }
+    gate.classList.add("hidden"); badgeEl.textContent = `${orders.length} Order${orders.length>1?"s":""}`;
+    listEl.innerHTML = orders.map((o,i) => `
+      <div style="padding:10px 12px;margin-bottom:8px;background:var(--card-subtle);border:1px solid var(--border);border-radius:11px;">
+        <div class="summary-line"><div><strong>${o.id}</strong> <small style="color:var(--muted);">${o.date||""}</small></div><div style="display:flex;gap:6px;"><span class="badge ${o.paid?"badge-ok":"badge-warn"}">${o.paid?"PAID":"DUE"}</span><span class="badge">${STAGES[o.stage]||"Booked"}</span></div></div>
+        <div style="font-size:0.8rem;">${(o.items||[]).map(x=>`${x.name}×${x.qty}`).join(", ")}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:0.8rem;"><strong>₹${o.total||0}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-action="trackSpecificHistoryOrder" data-order-id="${o.id}">📡 Track</button><button type="button" class="btn-primary btn-sm" data-action="reorderFromHistory" data-hist-phone="${pKey}" data-hist-idx="${i}">🔁 Reorder</button></div></div>
+      </div>`).join("");
+  }
+
+  function renderRepeatedCustomer() {
+    const pKey = normalizePhoneKey($("cust-phone").value);
+    const match = pKey.length>=10 ? state.orders.find(o => normalizePhoneKey(o.phone)===pKey) : null;
+    matchedSamePhoneCustomer = match || null;
+    $("repeat-cust-wrap").classList.toggle("hidden", !match);
+    if (match) $("same-no-autofill-label").textContent = `✅ Same Mobile Found: ${match.name} (${match.phone}) • ${match.locality}`;
+  }
+
+  function renderRiderDuty() {
+    if (!state.loggedRider) return;
+    const rp = parseRiderParts(state.loggedRider);
+    $("rider-logged-title").textContent = `${rp.name||"Rider"} Duty View`;
+    $("rider-logged-meta").textContent = [rp.phone?`📞 ${rp.phone}`:"", rp.vehicle?`🏍️ ${rp.vehicle}`:""].filter(Boolean).join(" • ");
+    const mine = state.orders.filter(o => isOrderAssignedToRider(o, state.loggedRider));
+    const active = mine.filter(o => Number(o.stage||0) < 5);
+    const today = new Date().toLocaleDateString("en-IN");
+    const delToday = mine.filter(o => Number(o.stage||0)>=5 && o.date===today);
+    const pct = Number(state.shop.commPct??10)/100, minPay = Number(state.shop.commMin??15);
+    $("rider-duty-kpis").innerHTML = [
+      { l:"Active Assigned", v:active.length },
+      { l:"Delivered Today", v:delToday.length },
+      { l:"COD Due Today", v:"₹"+delToday.filter(o=>!o.paid).reduce((s,o)=>s+Number(o.total||0),0) },
+      { l:"Est. Earning", v:"₹"+delToday.reduce((s,o)=>s+Math.max(minPay,Math.round(Number(o.total||0)*pct)),0) }
+    ].map(k=>`<div class="rider-kpi"><span>${k.l}</span><strong>${k.v}</strong></div>`).join("");
+    $("rider-last-sync-text").textContent = `Sync: ${new Date().toLocaleTimeString("en-IN")}`;
+    $("rider-assigned-count").textContent = `${active.length} Active / ${mine.length} Total`;
+    const sel = $("rider-solo-order"), prev = sel.value;
+    const pool = active.length ? active : mine;
+    sel.innerHTML = pool.length ? pool.map(o=>`<option value="${o.id}">${o.id} — ${o.name} (${o.locality})</option>`).join("") : `<option value="">Koi Order Assign Nahi Hai</option>`;
+    if (prev && [...sel.options].some(x=>x.value===prev)) sel.value = prev;
+    $("rider-assigned-orders-list").innerHTML = mine.length ? mine.map(o => `
+      <div class="rider-order-card ${o.id===sel.value?"active-ord":""}">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><strong>${o.id}</strong> — ${o.name} (${o.phone}) <span class="otp-pill">OTP: ${ensureOrderOtp(o)}</span><span class="badge ${Number(o.stage)>=5?"badge-ok":""}">${STAGES[o.stage]||"Booked"}</span></div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">📍 ${o.locality} ${o.address?"— "+o.address:""} • <strong>₹${o.total}</strong></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn-outline btn-sm" data-action="selectRiderOrder" data-order-id="${o.id}">🎯 Select GPS</button>
+          <a href="${mapUrlForOrder(o)}" target="_blank" class="btn-accent btn-sm" style="text-decoration:none;">🗺️ Map</a>
+          ${Number(o.stage||0)<1?`<button class="btn-outline btn-sm" data-action="markOrderPickedUp" data-order-id="${o.id}">📦 Picked Up</button>`:""}
+          ${Number(o.stage||0)<5?`<button class="btn-primary btn-sm" data-action="markSpecificOrderDelivered" data-order-id="${o.id}">✅ Delivered</button>`:""}
+        </div>
+      </div>`).join("") : `<p style="color:var(--muted);font-size:0.84rem;">Abhi koi order assign nahi hai.</p>`;
+  }
+
   function renderPOS() {
-    const owner = state.role === "owner";
-    $("pos-role").textContent = state.role.toUpperCase();
-    $("sub-settings-btn").classList.toggle("hidden", !owner);
-    $("pos-orders-tbody").innerHTML = state.orders.map((o, i) =>
-      `<tr><td>${o.id}</td><td>${o.name}<br><small>${o.phone}</small></td><td>₹${o.total}</td><td><select data-stage="${i}" style="margin:0;padding:4px;">${STAGES.map((s, si) => `<option value="${si}" ${o.stage === si ? "selected" : ""}>${s}</option>`).join("")}</select></td><td><select data-rider="${i}" style="margin:0;padding:4px;"><option>Unassigned</option>${state.riders.map(r => `<option ${o.rider === r ? "selected" : ""}>${r}</option>`).join("")}</select></td><td><button class="btn-danger btn-sm" data-action="delOrder" data-idx="${i}">✕</button></td></tr>`
-    ).join("");
-    $("cfg-fb-url").value = dbUrl();
-    $("pos-riders-list").innerHTML = state.riders.map((r, i) =>
-      `<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.8rem;"><span>${r}</span><button class="btn-danger btn-sm" data-action="delRider" data-idx="${i}">✕</button></div>`
-    ).join("");
-    $("rate-grid").innerHTML = state.garments.map(g =>
-      `<div class="rate-item"><span>${g.icon} ${g.en}</span><input type="number" class="r-inp" data-id="${g.id}" value="${g.price}"></div>`
-    ).join("");
-    renderQuotes();
+    $("pos-role-label").textContent = state.role.toUpperCase();
+    const isOwner = state.role === "owner";
+    $("btn-switch-owner").classList.toggle("hidden", isOwner);
+    $("subbtn-finance").classList.toggle("hidden", !isOwner);
+    $("subbtn-settings").classList.toggle("hidden", !isOwner);
+    const rev = state.orders.reduce((s,o)=>s+Number(o.total||0),0), paid = state.orders.filter(o=>o.paid).reduce((s,o)=>s+Number(o.total||0),0), exp = state.expenses.reduce((s,e)=>s+Number(e.amount||0),0);
+    const kpis = [{l:"Orders",v:state.orders.length},{l:"Sales",v:"₹"+rev},{l:"Paid / Due",v:`₹${paid} / ₹${rev-paid}`},{l:"Active",v:state.orders.filter(o=>o.stage<5).length}];
+    if (isOwner) { kpis.push({l:"Expenses",v:"₹"+exp},{l:"Net Profit",v:"₹"+(rev-exp)}); }
+    $("pos-kpis").innerHTML = kpis.map(k=>`<div class="kpi"><span>${k.l}</span><strong>${k.v}</strong></div>`).join("");
+
+    const sq = state.orderSearch.trim().toLowerCase();
+    const rows = state.orders.map((o,idx)=>({o,idx})).filter(({o}) => {
+      if (state.orderFilter==="active" && o.stage>=5) return false;
+      if (state.orderFilter==="unpaid" && o.paid) return false;
+      if (state.orderFilter==="delivered" && o.stage<5) return false;
+      return !sq || `${o.id} ${o.name} ${o.phone} ${o.locality}`.toLowerCase().includes(sq);
+    });
+    $("pos-orders-tbody").innerHTML = rows.length ? rows.map(({o,idx}) => `
+      <tr>
+        <td><strong>${o.id}</strong> <span class="otp-pill">OTP:${ensureOrderOtp(o)}</span><br><small>${o.date}</small></td>
+        <td><strong>${o.name}</strong> (${o.phone})<br><span class="badge">${o.locality}</span>${o.address?`<br><small>${o.address}</small>`:""}</td>
+        <td>${(o.items||[]).map(i=>`${i.name}×${i.qty}`).join(", ")}<br><strong>₹${o.total}</strong> ${o.paid?`<span class="badge badge-ok">PAID</span>`:`<span class="badge badge-danger">DUE</span>`}<br><button class="btn-outline btn-sm" style="margin-top:4px;" data-action="togglePaid" data-idx="${idx}">${o.paid?"Mark Unpaid":"✔ Mark Paid"}</button></td>
+        <td><select data-change="stage" data-idx="${idx}" style="margin:0;padding:5px;">${STAGES.map((s,si)=>`<option value="${si}" ${o.stage===si?"selected":""}>${si+1}. ${s}</option>`).join("")}</select></td>
+        <td><select data-change="rider" data-idx="${idx}" style="margin:0;padding:5px;"><option value="Unassigned">Unassigned</option>${state.riders.map(r=>`<option value="${r}" ${o.rider===r?"selected":""}>${r}</option>`).join("")}</select><br><a href="${mapUrlForOrder(o)}" target="_blank" class="gps-link">🗺️ Map</a></td>
+        <td><button class="btn-outline btn-sm" data-action="notifyCustWA" data-idx="${idx}">💬 WA</button> <button class="btn-outline btn-sm" data-action="printReceipt" data-idx="${idx}">🧾</button> ${isOwner?`<button class="btn-danger btn-sm" data-action="delOrder" data-idx="${idx}">✕</button>`:""}</td>
+      </tr>`).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No orders.</td></tr>`;
+
+    const dMap = {};
+    const ensureD = d => dMap[d] = dMap[d] || { date:d, count:0, sales:0, collected:0, due:0, expenses:0 };
+    state.orders.forEach(o => { const r = ensureD(o.date); r.count++; r.sales+=Number(o.total||0); if(o.paid) r.collected+=Number(o.total||0); else r.due+=Number(o.total||0); });
+    state.expenses.forEach(e => { const r = ensureD(e.date); r.expenses+=Number(e.amount||0); });
+    const dRows = Object.values(dMap);
+    $("finance-kpis").innerHTML = [{l:"Gross Sales",v:"₹"+rev},{l:"Collected",v:"₹"+paid},{l:"Due",v:"₹"+(rev-paid)},{l:"Expenses",v:"₹"+exp},{l:"Net Profit",v:"₹"+(rev-exp)}].map(k=>`<div class="kpi"><span>${k.l}</span><strong>${k.v}</strong></div>`).join("");
+    $("daily-profit-tbody").innerHTML = dRows.length ? dRows.map(d=>`<tr><td><strong>${d.date}</strong></td><td>${d.count}</td><td>₹${d.sales}</td><td>₹${d.collected}</td><td>₹${d.due}</td><td>₹${d.expenses}</td><td><strong>₹${d.sales-d.expenses}</strong></td></tr>`).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No records.</td></tr>`;
+    $("exp-tbody").innerHTML = state.expenses.map((e,i)=>`<tr><td>${e.date}</td><td>${e.desc}</td><td>${e.cat}</td><td>₹${e.amount}</td><td><button class="btn-danger btn-sm" data-action="delExp" data-idx="${i}">✕</button></td></tr>`).join("");
+
+    const pct = Number(state.shop.commPct??10)/100, minPay = Number(state.shop.commMin??15);
+    $("rider-payout-rate-badge").textContent = `${state.shop.commPct??10}% (Min ₹${minPay})`;
+    $("rider-payout-tbody").innerHTML = state.riders.map(rk => {
+      const a = state.orders.filter(o=>isOrderAssignedToRider(o,rk)), del = a.filter(o=>Number(o.stage)>=5), val = del.reduce((s,o)=>s+Number(o.total||0),0);
+      const earned = del.reduce((s,o)=>s+Math.max(minPay,Math.round(Number(o.total||0)*pct)),0), settled = Number(state.riderSettlements[rk]||0), pend = Math.max(0, earned-settled);
+      return `<tr><td><strong>${parseRiderParts(rk).name}</strong></td><td>${a.length}</td><td>${del.length}</td><td>₹${val}</td><td>₹${earned}</td><td>₹${settled}</td><td>₹${pend}</td><td>${pend>0?`<button class="btn-success btn-sm" data-action="settleRiderPayout" data-rider-key="${encodeURIComponent(rk)}" data-pending="${pend}">Settle ₹${pend}</button>`:`<span class="badge badge-ok">Settled</span>`}</td></tr>`;
+    }).join("");
+
+    const qHtml = qAct => state.quotes.map((q,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:0.82rem;"><div><strong>“${q.text}”</strong> <small style="color:var(--muted);">— ${q.author||"Dry at Home"}</small></div><button type="button" class="btn-danger btn-sm" data-action="${qAct}" data-idx="${i}">🗑 Delete</button></div>`).join("");
+    $("pos-quotes-list").innerHTML = qHtml("delQuoteEntry");
+    $("owner-quotes-list").innerHTML = qHtml("delQuoteEntry");
+    $("rider-console-select").innerHTML = state.riders.map(r=>`<option value="${r}">${r}</option>`).join("");
+    $("rider-order-select").innerHTML = state.orders.map(o=>`<option value="${o.id}">${o.id} — ${o.name}</option>`).join("");
+    if (isOwner) {
+      $("cfg-firebase-url").value = getFirebaseUrl(); $("cfg-shop-name").value = state.shop.name; $("cfg-shop-sub").value = state.shop.sub;
+      $("cfg-upi-id").value = state.shop.upi; $("cfg-comm-pct").value = state.shop.commPct??10; $("cfg-comm-min").value = state.shop.commMin??15;
+      $("cfg-staff-pin").value = state.pins.staff; $("cfg-owner-pin").value = state.pins.owner;
+      $("owner-riders-list").innerHTML = state.riders.map((r,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 10px;background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:0.82rem;"><span>${r}</span><button class="btn-danger btn-sm" data-action="delRiderEntry" data-idx="${i}">Remove</button></div>`).join("");
+      $("owner-rate-grid").innerHTML = state.garments.map(g=>`<div class="rate-item"><span>${g.icon} ${g.en}</span><input type="number" class="owner-rate-inp" data-gid="${g.id}" value="${g.price}" min="1"></div>`).join("");
+    }
+  }
+
+  function lockRider(silent=false) {
+    if (soloRiderWatchId!==null) { navigator.geolocation.clearWatch(soloRiderWatchId); soloRiderWatchId=null; }
+    pendingRiderOtpChallenge = null; state.loggedRider = null;
+    $("rider-duty-dashboard").classList.add("hidden"); $("rider-login-card").classList.remove("hidden"); $("rider-otp-step-box").classList.add("hidden");
+    if (!silent) showToast("Rider session locked.");
+  }
+
+  function switchMainSection(sec) {
+    if (state.loggedRider && sec!=="rider") lockRider(true);
+    $("section-customer").classList.toggle("hidden", sec!=="customer");
+    $("section-pos").classList.toggle("hidden", sec!=="pos");
+    $("section-rider-only").classList.toggle("hidden", sec!=="rider");
+    $("nav-customer").classList.toggle("active", sec==="customer");
+    $("nav-pos").classList.toggle("active", sec==="pos");
+    if (sec==="pos" && state.role) renderPOS();
+    if (sec==="rider" && state.loggedRider) renderRiderDuty();
+    syncBottomNav();
   }
 
   document.addEventListener("click", e => {
-    const b = e.target.closest("[data-action]");
-    if (!b) return;
-    const a = b.dataset.action;
-    if (a === "tab") {
-      const t = b.dataset.tab;
-      ["customer", "rider", "pos"].forEach(s => $("sec-" + s).classList.toggle("hidden", s !== t));
-      document.querySelectorAll(".bnav-btn").forEach((n, i) => n.classList.toggle("active", (i === 0 && t === "customer") || (i === 2 && t === "rider") || (i === 3 && t === "pos")));
-    } else if (a === "jumpBasket") {
-      ["customer", "rider", "pos"].forEach(s => $("sec-" + s).classList.toggle("hidden", s !== "customer"));
-      $("basket-card").scrollIntoView({ behavior:"smooth" });
-    } else if (a === "cat") {
-      state.cat = b.dataset.cat;
-      document.querySelectorAll(".fk-cat-chip").forEach(c => c.classList.toggle("active", c.dataset.cat === state.cat));
-      renderCatalog();
-    } else if (a === "toggleLang") { state.lang = state.lang === "en" ? "hi" : "en"; renderCatalog(); }
-    else if (a === "inc" || a === "dec") {
-      const id = Number(b.dataset.id), g = state.garments.find(x => x.id === id), idx = state.basket.findIndex(x => x.id === id);
+    const btn = e.target.closest("[data-action]"); if (!btn) return;
+    const act = btn.dataset.action;
+    if (act==="mainTab") { if (btn.dataset.tab==="pos" && !state.role) return revealPOS(false); switchMainSection(btn.dataset.tab); }
+    else if (act==="openRiderQuick") switchMainSection("rider");
+    else if (act==="lockRiderView") { lockRider(true); switchMainSection("customer"); }
+    else if (act==="riderLogout") lockRider(false);
+    else if (act==="fkJumpBasket") { switchMainSection("customer"); $("basket-list").scrollIntoView({behavior:"smooth"}); }
+    else if (act==="fkJumpTrack") { switchMainSection("customer"); $("track-input").focus(); }
+    else if (act==="fkCat") { state.fkCat=btn.dataset.cat||"all"; document.querySelectorAll(".fk-cat-chip").forEach(c=>c.classList.toggle("active",c.dataset.cat===state.fkCat)); renderCatalog(); }
+    else if (act==="toggleLang") { state.lang=state.lang==="en"?"hi":"en"; renderCatalog(); }
+    else if (act==="inc"||act==="dec") {
+      const id=Number(btn.dataset.id), g=state.garments.find(x=>x.id===id), idx=state.basket.findIndex(x=>x.id===id);
       if (!g) return;
-      if (a === "inc") idx > -1 ? state.basket[idx].qty++ : state.basket.push({ id:g.id, name:g.en, price:g.price, qty:1 });
-      else if (idx > -1) { state.basket[idx].qty--; if (state.basket[idx].qty <= 0) state.basket.splice(idx, 1); }
+      if (act==="inc") idx>-1?state.basket[idx].qty++:state.basket.push({id:g.id,name:g.en,price:g.price,qty:1});
+      else if (idx>-1) { state.basket[idx].qty--; if (state.basket[idx].qty<=0) state.basket.splice(idx,1); }
       renderCatalog(); renderBasket();
-    } else if (a === "clearBasket") { state.basket = []; renderCatalog(); renderBasket(); }
-    else if (a === "confirmPickup") {
-      const name = $("cust-name").value.trim(), phone = $("cust-phone").value.trim();
-      if (!state.basket.length || !name || !phone) return toast("Basket, Name aur Phone bharein.");
-      const sub = state.basket.reduce((s, i) => s + i.price * i.qty, 0);
-      const exp = $("service-speed").value === "express" ? Math.round(sub * 0.25) : 0;
-      const gst = $("gst-mode").value === "gst5" ? Math.round((sub + exp) * 0.05) : 0;
-      state.seq += 1; save("dah_v6_seq", state.seq);
-      const ord = { id:"DAH-" + state.seq, name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, address:$("cust-address").value.trim(), total:sub + exp + gst, stage:0, rider:"Unassigned" };
-      state.orders.unshift(ord); save("dah_v6_orders", state.orders);
-      if (navigator.onLine && dbUrl()) fetch(`${dbUrl()}/orders/${encodeURIComponent(ord.id)}.json`, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(ord) }).catch(() => {});
-      state.basket = []; renderCatalog(); renderBasket(); toast(`Booked ${ord.id}`);
-    } else if (a === "trackOrder") {
-      const q = $("track-input").value.trim().toLowerCase();
-      const o = state.orders.find(x => x.id.toLowerCase() === q || String(x.phone).includes(q));
-      $("track-output").innerHTML = o ? `<strong>${o.id}</strong> — ${o.name} • <b>${STAGES[o.stage] || "Booked"}</b> • Rider: ${o.rider} • ₹${o.total}` : `<span style="color:var(--muted);">Order not found.</span>`;
-    } else if (a === "prevQuote") { state.quoteIdx = Math.max(0, state.quoteIdx - 1); renderQuotes(); }
-    else if (a === "nextQuote") { state.quoteIdx += 1; renderQuotes(); }
-    else if (a === "sendRiderOtp") {
-      const mob = $("rider-mobile").value.replace(/\D+/g, "").slice(-10);
-      if (mob.length < 10) return toast("10-digit mobile dalein.");
-      state.otp = { mob, code:String(Math.floor(1000 + Math.random() * 9000)) };
-      $("rider-otp-box").classList.remove("hidden"); $("rider-otp-msg").textContent = `OTP: ${state.otp.code}`;
-    } else if (a === "verifyRiderOtp") {
-      if (!state.otp || $("rider-otp-input").value.trim() !== state.otp.code) return toast("Galat OTP");
-      state.loggedRider = state.otp.mob; state.otp = null;
-      $("rider-login-card").classList.add("hidden"); $("rider-duty").classList.remove("hidden");
-      $("rider-title").textContent = "Rider " + state.loggedRider;
-      const mine = state.orders.filter(o => String(o.rider).includes(state.loggedRider));
-      $("rider-orders").innerHTML = mine.length ? mine.map(o => `<div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>${o.id}</strong> — ${o.name} (${o.locality}) • ${STAGES[o.stage]}</div>`).join("") : "No assigned orders.";
-    } else if (a === "riderLogout") { state.loggedRider = null; $("rider-duty").classList.add("hidden"); $("rider-login-card").classList.remove("hidden"); }
-    else if (a === "unlockPOS") {
-      const p = $("pos-pin").value.trim();
-      if (p === state.pins.owner) state.role = "owner"; else if (p === state.pins.staff) state.role = "staff"; else return toast("Galat PIN");
-      $("pos-gate").classList.add("hidden"); $("pos-dash").classList.remove("hidden"); renderPOS();
-    } else if (a === "lockPOS") { state.role = null; $("pos-dash").classList.add("hidden"); $("pos-gate").classList.remove("hidden"); }
-    else if (a === "sub") {
-      const s = b.dataset.sub;
-      ["orders", "quotes", "settings"].forEach(k => $("pos-sub-" + k).classList.toggle("hidden", k !== s));
-      document.querySelectorAll(".sub-tab").forEach(t => t.classList.toggle("active", t.dataset.sub === s));
-    } else if (a === "saveFb") { localStorage.setItem("dah_fb_url", $("cfg-fb-url").value.trim()); pushConfig(); pullAll(); toast("Firebase saved & synced"); }
-    else if (a === "addRider") { const r = [$("r-name").value.trim(), $("r-phone").value.trim(), $("r-veh").value.trim()].filter(Boolean).join(" | "); if (!r) return; state.riders.push(r); save("dah_v6_riders", state.riders); pushConfig(); renderPOS(); }
-    else if (a === "delRider") { state.riders.splice(Number(b.dataset.idx), 1); save("dah_v6_riders", state.riders); pushConfig(); renderPOS(); }
-    else if (a === "saveRates") { document.querySelectorAll(".r-inp").forEach(inp => { const g = state.garments.find(x => x.id === Number(inp.dataset.id)); if (g && Number(inp.value) > 0) g.price = Number(inp.value); }); save("dah_v7_garments", state.garments); pushConfig(); renderCatalog(); renderBasket(); toast("Rates synced"); }
-    else if (a === "addQuote") { const t = $("new-quote-text").value.trim(); if (!t) return; state.quotes.push({ text:t, author:$("new-quote-author").value.trim() || "Dry at Home" }); save("dah_v7_quotes", state.quotes); pushConfig(); renderQuotes(); }
-    else if (a === "delQuote") { state.quotes.splice(Number(b.dataset.idx), 1); save("dah_v7_quotes", state.quotes); pushConfig(); renderQuotes(); }
-    else if (a === "delOrder") { const o = state.orders.splice(Number(b.dataset.idx), 1)[0]; save("dah_v6_orders", state.orders); if (o && navigator.onLine && dbUrl()) fetch(`${dbUrl()}/orders/${encodeURIComponent(o.id)}.json`, { method:"DELETE" }).catch(() => {}); renderPOS(); }
+    } else if (act==="addCustom") {
+      const name=$("custom-name").value.trim(), price=Number($("custom-price").value);
+      if (!name||price<=0) return showToast("Name & price dalein.","warn");
+      state.basket.push({id:Date.now(),name,price,qty:1}); $("custom-name").value=""; $("custom-price").value=""; renderBasket();
+    } else if (act==="clearBasket") { state.basket=[]; state.promoApplied=false; renderCatalog(); renderBasket(); }
+    else if (act==="applyPromo") { state.promoApplied=$("promo-code").value.trim().toUpperCase()==="FIRST20"; showToast(state.promoApplied?"FIRST20 applied!":"Invalid code",state.promoApplied?"info":"warn"); renderBasket(); }
+    else if (act==="pinGPS") navigator.geolocation && navigator.geolocation.getCurrentPosition(p=>$("cust-gps").value=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`);
+    else if (act==="applySamePhoneMatch" && matchedSamePhoneCustomer) {
+      const m=matchedSamePhoneCustomer; $("cust-name").value=m.name||""; $("cust-address").value=m.address||""; $("cust-gps").value=m.gps||"";
+      if (m.locality) $("cust-locality").value=m.locality; if (m.slot) $("cust-slot").value=m.slot;
+    } else if (act==="confirmPickup"||act==="bookWhatsApp") {
+      const b=calcBill(), name=$("cust-name").value.trim(), phone=$("cust-phone").value.trim();
+      if (!state.basket.length) return showToast("Basket khali hai.","warn");
+      if (b.total<MIN_ORDER_AMOUNT) return showToast(`Min order ₹${MIN_ORDER_AMOUNT} zaroori hai.`,"error");
+      if (!name||!phone) return showToast("Name aur Phone dalein.","warn");
+      state.orderSeq++; save("dah_v6_order_seq",state.orderSeq);
+      const ord = { id:`DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`, date:new Date().toLocaleDateString("en-IN"), name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, rider:"Unassigned" };
+      state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",state.orders); pushOrderToFirebase(ord); broadcast("orders_updated");
+      $("track-input").value=ord.id; renderTrackedOrder(false); $("btn-copy-sync").classList.remove("hidden"); showToast(`Booked ${ord.id} (₹${ord.total})`);
+      if (act==="bookWhatsApp") { const code="DAH_SYNC:"+btoa(unescape(encodeURIComponent(JSON.stringify(ord)))); window.open(`https://wa.me/919097037207?text=${encodeURIComponent(`*Dry at Home (${ord.id})*\n${name} (${phone}) • ₹${ord.total}\n${code}`)}`,"_blank"); }
+      state.basket=[]; $("cust-notes").value=""; renderCatalog(); renderBasket();
+    } else if (act==="copyLastSync") {
+      const ord=state.lastOrderForSync||state.orders[0]; if(!ord) return;
+      const code="DAH_SYNC:"+btoa(unescape(encodeURIComponent(JSON.stringify(ord))));
+      navigator.clipboard?.writeText(code).then(()=>showToast("Sync code copied!")).catch(()=>prompt("Copy:",code));
+    } else if (act==="copyUpiId") navigator.clipboard?.writeText(state.shop.upi||"9097037207@upi").then(()=>showToast("UPI copied!"));
+    else if (act==="trackOrder") renderTrackedOrder(true);
+    else if (act==="trackSpecificHistoryOrder") { $("track-input").value=btn.dataset.orderId; renderTrackedOrder(true); $("track-input").scrollIntoView({behavior:"smooth"}); }
+    else if (act==="loadMyOrderHistory") renderMyOrderHistory($("history-phone-input").value||$("cust-phone").value, true);
+    else if (act==="hideMyOrderHistory") { $("history-orders-list").innerHTML=""; $("history-otp-gate").classList.add("hidden"); $("history-count-badge").textContent="0 Orders"; }
+    else if (act==="sendHistoryOtpWA") {
+      const pKey=normalizePhoneKey($("history-phone-input").value), ord=state.orders.find(o=>normalizePhoneKey(o.phone)===pKey);
+      if (!ord) return showToast("Order nahi mila.","warn");
+      window.open(`https://wa.me/91${pKey}?text=${encodeURIComponent(`Dry at Home OTP for ${ord.id}: *${ensureOrderOtp(ord)}*`)}`,"_blank");
+    } else if (act==="verifyHistoryOtp") {
+      const pKey=normalizePhoneKey($("history-phone-input").value), ord=state.orders.find(o=>normalizePhoneKey(o.phone)===pKey);
+      if (!ord || $("history-otp-input").value.trim()!==String(ord.otp)) return showToast("Galat OTP","error");
+      unlockedHistoryPhoneKey=pKey; $("history-otp-input").value=""; renderMyOrderHistory(pKey,false); showToast("History unlocked!");
+    } else if (act==="reorderFromHistory") {
+      const pKey=btn.dataset.histPhone, idx=Number(btn.dataset.histIdx), ord=state.orders.filter(o=>normalizePhoneKey(o.phone)===pKey)[idx];
+      if (!ord) return;
+      state.basket=(ord.items||[]).map((it,i)=>{ const m=state.garments.find(g=>g.en.toLowerCase()===it.name.toLowerCase()); return {id:m?m.id:Date.now()+i,name:it.name,price:m?m.price:it.price,qty:it.qty}; });
+      renderCatalog(); renderBasket(); showToast("Items basket mein add ho gaye!");
+    } else if (act==="prevQuote") { quoteIndex--; renderQuotesWidget(); }
+    else if (act==="nextQuote") { quoteIndex++; renderQuotesWidget(); }
+    else if (act==="copyQuote") { const q=state.quotes[quoteIndex]||DEFAULT_QUOTES[0]; navigator.clipboard?.writeText(`“${q.text}” — ${q.author}`).then(()=>showToast("Quote copied!")); }
+    else if (act==="sendRiderLoginOtp") {
+      const d=normalizePhoneKey($("rider-quick-mobile").value), r=state.riders.find(x=>normalizePhoneKey(parseRiderParts(x).phone||x)===d);
+      if (!r) return showToast("Rider registered nahi hai.","error");
+      pendingRiderOtpChallenge={rider:r,otp:String(Math.floor(1000+Math.random()*9000))};
+      $("rider-otp-step-box").classList.remove("hidden");
+      $("rider-otp-sent-msg").textContent=`OTP for ${parseRiderParts(r).name}: ${pendingRiderOtpChallenge.otp}`;
+      $("rider-otp-sms-link").href=`sms:${d}?body=${encodeURIComponent("Rider OTP: "+pendingRiderOtpChallenge.otp)}`;
+      $("rider-otp-wa-link").href=`https://wa.me/91${d}?text=${encodeURIComponent("Rider OTP: "+pendingRiderOtpChallenge.otp)}`;
+    } else if (act==="verifyRiderLoginOtp") {
+      if (!pendingRiderOtpChallenge || $("rider-login-otp-input").value.trim()!==pendingRiderOtpChallenge.otp) return showToast("Galat OTP","error");
+      state.loggedRider=pendingRiderOtpChallenge.rider; pendingRiderOtpChallenge=null;
+      $("rider-login-card").classList.add("hidden"); $("rider-duty-dashboard").classList.remove("hidden"); renderRiderDuty();
+    } else if (act==="riderSwitchByMobile") { lockRider(true); $("rider-quick-mobile").value=$("rider-active-switch-mobile").value; document.querySelector('[data-action="sendRiderLoginOtp"]').click(); }
+    else if (act==="selectRiderOrder") { $("rider-solo-order").value=btn.dataset.orderId; renderRiderDuty(); }
+    else if (act==="toggleRiderDuty") { const b=$("rider-duty-status-text"), off=b.textContent.includes("Off"); b.textContent=off?"On Duty":"Off Duty"; b.className=off?"badge badge-ok":"badge badge-warn"; }
+    else if (act==="markOrderPickedUp"||act==="markSpecificOrderDelivered") {
+      const o=state.orders.find(x=>x.id===btn.dataset.orderId); if(!o) return;
+      const isDel=act==="markSpecificOrderDelivered"; if(!verifyOtpIfRequired(o,isDel?"Delivery":"Pickup")) return;
+      o.stage=isDel?5:1; if(state.loggedRider&&o.rider==="Unassigned") o.rider=state.loggedRider;
+      save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderRiderDuty(); if(state.role) renderPOS();
+    } else if (act==="soloRiderDeliver") {
+      const o=state.orders.find(x=>x.id===$("rider-solo-order").value); if(!o||!verifyOtpIfRequired(o,"Delivery")) return;
+      o.stage=5; save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderRiderDuty(); if(state.role) renderPOS();
+    } else if (act==="sendOtpWA") {
+      const o=state.orders.find(x=>x.id===$("rider-solo-order").value); if(!o) return;
+      window.open(`https://wa.me/91${normalizePhoneKey(o.phone)}?text=${encodeURIComponent(`Order ${o.id} OTP: *${ensureOrderOtp(o)}*`)}`,"_blank");
+    } else if (act==="startSoloRiderWatch") {
+      if(!navigator.geolocation) return; $("btn-rider-solo-start").disabled=true; $("btn-rider-solo-stop").disabled=false;
+      soloRiderWatchId=navigator.geolocation.watchPosition(p=>{ const c=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`; $("rider-solo-coords").value=c; $("rider-solo-map").src=`https://maps.google.com/maps?q=${c.replace(/\s+/g,"")}&z=16&output=embed`; const o=state.orders.find(x=>x.id===$("rider-solo-order").value); if(o){o.riderLiveGps=c;save("dah_v6_orders",state.orders);pushOrderToFirebase(o);} });
+    } else if (act==="stopSoloRiderWatch") { if(soloRiderWatchId!==null) navigator.geolocation.clearWatch(soloRiderWatchId); soloRiderWatchId=null; $("btn-rider-solo-start").disabled=false; $("btn-rider-solo-stop").disabled=true; }
+    else if (act==="soloRiderWA") window.open(`https://wa.me/?text=${encodeURIComponent("Live GPS: https://www.google.com/maps?q="+$("rider-solo-coords").value.replace(/\s+/g,""))}`,"_blank");
+    else if (act==="unlockPOS") {
+      const p=$("pos-pin-input").value.trim(); if(p===state.pins.owner) state.role="owner"; else if(p===state.pins.staff) state.role="staff"; else return showToast("Galat PIN","error");
+      $("pos-pin-input").value=""; $("pos-gate").classList.add("hidden"); $("pos-dashboard").classList.remove("hidden"); renderPOS();
+    } else if (act==="switchToOwner") { const p=prompt("Owner PIN:"); if(p===state.pins.owner){state.role="owner";renderPOS();} }
+    else if (act==="lockPOS") { state.role=null; $("pos-gate").classList.remove("hidden"); $("pos-dashboard").classList.add("hidden"); }
+    else if (act==="posSubTab") { ["orders","quotes","sync","rider","finance","settings"].forEach(k=>{ $("pos-sub-"+k).classList.toggle("hidden",k!==btn.dataset.sub); $("subbtn-"+k).classList.toggle("active",k===btn.dataset.sub); }); }
+    else if (act==="filterOrders") { state.orderFilter=btn.dataset.filter; document.querySelectorAll(".filter-pill").forEach(p=>p.classList.toggle("active",p.dataset.filter===state.orderFilter)); renderPOS(); }
+    else if (act==="togglePaid") { const o=state.orders[Number(btn.dataset.idx)]; o.paid=!o.paid; o.payMode=o.paid?"UPI":""; save("dah_v6_orders",state.orders); pushOrderToFirebase(o); renderPOS(); }
+    else if (act==="notifyCustWA") { const o=state.orders[Number(btn.dataset.idx)]; window.open(`https://wa.me/91${normalizePhoneKey(o.phone)}?text=${encodeURIComponent(`Order ${o.id} Stage: *${STAGES[o.stage]}* | Total: ₹${o.total}`)}`,"_blank"); }
+    else if (act==="delOrder") { if(!confirm("Delete?")) return; const o=state.orders.splice(Number(btn.dataset.idx),1)[0]; save("dah_v6_orders",state.orders); if(o&&navigator.onLine) fetch(`${getFirebaseUrl()}/orders/${encodeURIComponent(o.id)}.json`,{method:"DELETE"}).catch(()=>{}); renderPOS(); }
+    else if (act==="addExpense") { const d=$("exp-desc").value.trim(), a=Number($("exp-amt").value); if(!d||a<=0) return; const raw=$("exp-date").value; const date=raw?raw.split("-").reverse().map(Number).join("/"):new Date().toLocaleDateString("en-IN"); state.expenses.unshift({date,desc:d,cat:$("exp-cat").value,amount:a}); save("dah_v6_expenses",state.expenses); $("exp-desc").value=""; $("exp-amt").value=""; renderPOS(); }
+    else if (act==="delExp") { state.expenses.splice(Number(btn.dataset.idx),1); save("dah_v6_expenses",state.expenses); renderPOS(); }
+    else if (act==="settleRiderPayout") { const rk=decodeURIComponent(btn.dataset.riderKey), amt=Number(btn.dataset.pending); state.riderSettlements[rk]=Number(state.riderSettlements[rk]||0)+amt; save("dah_v6_rider_settlements",state.riderSettlements); state.expenses.unshift({date:new Date().toLocaleDateString("en-IN"),desc:"Rider Payout — "+parseRiderParts(rk).name,cat:"Staff & Misc",amount:amt}); save("dah_v6_expenses",state.expenses); renderPOS(); }
+    else if (act==="addPosQuoteEntry"||act==="addQuoteEntry") { const t=($("pos-new-quote-text").value||$("new-quote-text").value).trim(); if(!t) return; state.quotes.push({text:t,author:($("pos-new-quote-author").value||$("new-quote-author").value).trim()||"Dry at Home • Jamshedpur"}); save("dah_v7_quotes",state.quotes); $("pos-new-quote-text").value=""; $("new-quote-text").value=""; quoteIndex=state.quotes.length-1; renderQuotesWidget(); renderPOS(); }
+    else if (act==="delQuoteEntry") { state.quotes.splice(Number(btn.dataset.idx),1); save("dah_v7_quotes",state.quotes); quoteIndex=0; renderQuotesWidget(); renderPOS(); }
+    else if (act==="saveFirebaseUrl") { save("dah_v6_firebase_url",$("cfg-firebase-url").value.trim()); startFirebaseSync(); showToast("Firebase saved!"); }
+    else if (act==="saveShopProfile") { state.shop={name:$("cfg-shop-name").value.trim()||state.shop.name,sub:$("cfg-shop-sub").value.trim()||state.shop.sub,upi:$("cfg-upi-id").value.trim()||state.shop.upi,commPct:Number($("cfg-comm-pct").value||10),commMin:Number($("cfg-comm-min").value||15)}; save("dah_v6_shop",state.shop); renderHeader(); showToast("Saved!"); }
+    else if (act==="saveLogoSettings") { const t=$("logo-type-select").value, em=$("logo-emoji-input").value.trim()||"👔", f=$("logo-file-input").files[0]; if(t==="image"&&f){const r=new FileReader();r.onload=()=>{state.logo={type:"image",emoji:em,dataUrl:r.result};save("dah_v6_logo",state.logo);renderHeader();};r.readAsDataURL(f);}else{state.logo={type:t,emoji:em,dataUrl:state.logo.dataUrl};save("dah_v6_logo",state.logo);renderHeader();} }
+    else if (act==="saveGarmentRates") { document.querySelectorAll(".owner-rate-inp").forEach(i=>{const g=state.garments.find(x=>x.id===Number(i.dataset.gid));if(g&&Number(i.value)>0)g.price=Number(i.value);}); save("dah_v7_garments",state.garments); renderCatalog(); renderBasket(); showToast("Rates saved!"); }
+    else if (act==="resetGarmentRates") { state.garments=DEFAULT_GARMENTS.slice(); save("dah_v7_garments",state.garments); renderCatalog(); renderBasket(); renderPOS(); }
+    else if (act==="updatePINs") { state.pins={staff:$("cfg-staff-pin").value.trim()||"1111",owner:$("cfg-owner-pin").value.trim()||"1234"}; save("dah_v6_pins",state.pins); $("hint-staff").textContent=state.pins.staff; $("hint-owner").textContent=state.pins.owner; showToast("PINs updated!"); }
+    else if (act==="addRiderEntry") { const entry=formatRiderDisplay({name:$("new-rider-name").value.trim(),phone:$("new-rider-phone").value.trim(),vehicle:$("new-rider-vehicle").value.trim().toUpperCase()}); if(!entry) return; state.riders.push(entry); save("dah_v6_riders",state.riders); $("new-rider-name").value=""; $("new-rider-phone").value=""; $("new-rider-vehicle").value=""; renderPOS(); }
+    else if (act==="delRiderEntry") { state.riders.splice(Number(btn.dataset.idx),1); save("dah_v6_riders",state.riders); renderPOS(); }
+    else if (act==="downloadJSON") { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"})); a.download="DryAtHome_Backup.json"; a.click(); }
+    else if (act==="importSync"||act==="pasteAndSync") {
+      const imp = raw => {
+        const ms=[...String(raw).matchAll(/DAH_SYNC:([A-Za-z0-9+/=_-]+)/g)].map(m=>m[1]);
+        let c=0; (ms.length?ms:[raw]).forEach(part=>{try{const o=JSON.parse(decodeURIComponent(escape(atob(part.replace(/-/g,"+").replace(/_/g,"/")))));if(o&&o.id&&!state.orders.some(x=>x.id===o.id)){state.orders.unshift(o);pushOrderToFirebase(o);c++;}}catch{}});
+        if(c){save("dah_v6_orders",state.orders);renderPOS();showToast(`Imported ${c} order(s)!`);}
+      };
+      if(act==="importSync") imp($("sync-textarea").value);
+      else navigator.clipboard?.readText().then(t=>{$("sync-textarea").value=t;imp(t);});
+    } else if (act==="printReceipt") {
+      const o=state.orders[Number(btn.dataset.idx)];
+      $("print-area").innerHTML=`<div style="text-align:center;"><strong>${state.shop.name}</strong><br>${o.id} | ${o.date}</div><hr>${o.name} (${o.phone})<br>${(o.items||[]).map(i=>`${i.name}×${i.qty}=₹${i.price*i.qty}`).join("<br>")}<hr><strong>TOTAL: ₹${o.total}</strong>`;
+      window.print();
+    } else if (act==="installPWA" && deferredPrompt) { deferredPrompt.prompt(); deferredPrompt=null; }
   });
 
+  document.addEventListener("input", e => {
+    if (e.target.id==="cust-phone") renderRepeatedCustomer();
+    if (e.target.id==="catalog-search") { state.catalogQuery=e.target.value; renderCatalog(); }
+    if (e.target.id==="pos-order-search") { state.orderSearch=e.target.value; renderPOS(); }
+  });
   document.addEventListener("change", e => {
-    const el = e.target;
-    if (el.id === "service-speed" || el.id === "gst-mode") renderBasket();
-    if (el.dataset.stage !== undefined) { const o = state.orders[Number(el.dataset.stage)]; o.stage = Number(el.value); save("dah_v6_orders", state.orders); if (navigator.onLine && dbUrl()) fetch(`${dbUrl()}/orders/${encodeURIComponent(o.id)}.json`, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(o) }).catch(() => {}); }
-    if (el.dataset.rider !== undefined) { const o = state.orders[Number(el.dataset.rider)]; o.rider = el.value; save("dah_v6_orders", state.orders); if (navigator.onLine && dbUrl()) fetch(`${dbUrl()}/orders/${encodeURIComponent(o.id)}.json`, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(o) }).catch(() => {}); }
+    const el=e.target;
+    if (el.id==="service-speed"||el.id==="gst-mode") renderBasket();
+    if (el.id==="rider-solo-order") renderRiderDuty();
+    if (el.id==="rider-solo-preset"&&el.value) $("rider-solo-coords").value=el.value;
+    if (el.id==="rider-preset-select"&&el.value) $("rider-console-coords").value=el.value;
+    if (el.dataset.change==="stage") { const o=state.orders[Number(el.dataset.idx)]; o.stage=Number(el.value); save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderPOS(); }
+    if (el.dataset.change==="rider") { const o=state.orders[Number(el.dataset.idx)]; o.rider=el.value; save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); }
+    if (el.id==="restore-json-file"&&el.files[0]) { const r=new FileReader(); r.onload=()=>{try{Object.assign(state,JSON.parse(r.result));save("dah_v6_orders",state.orders);renderHeader();renderQuotesWidget();renderCatalog();renderBasket();renderPOS();showToast("Restored!");}catch{showToast("Invalid JSON","error");}}; r.readAsText(el.files[0]); }
   });
-  document.addEventListener("input", e => { if (e.target.id === "catalog-search") { state.q = e.target.value.trim().toLowerCase(); renderCatalog(); } });
 
-  let taps = 0;
-  $("secret-pos").addEventListener("click", () => { if (++taps >= 4) { taps = 0; $("nav-pos").classList.remove("hidden"); $("bnav-pos").classList.remove("hidden"); ["customer", "rider", "pos"].forEach(s => $("sec-" + s).classList.toggle("hidden", s !== "pos")); } });
+  function revealPOS(skip=false) {
+    if (!skip) { const p=prompt("Staff/Owner PIN:"); if(p===null)return; if(p===state.pins.owner)state.role="owner"; else if(p===state.pins.staff)state.role="staff"; else return showToast("Galat PIN","error"); }
+    $("nav-pos").classList.remove("hidden"); $("pos-gate").classList.add("hidden"); $("pos-dashboard").classList.remove("hidden"); switchMainSection("pos");
+  }
+  let taps=0; $("pos-secret-trigger").addEventListener("click",()=>{ if(++taps>=4){taps=0;revealPOS(false);} });
+  if (syncChannel) syncChannel.onmessage=()=>{ state.orders=load("dah_v6_orders",state.orders); if(state.role)renderPOS(); if(state.loggedRider)renderRiderDuty(); if(unlockedHistoryPhoneKey)renderMyOrderHistory(unlockedHistoryPhoneKey,false); };
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("btn-install-app").classList.remove("hidden");});
+  const updNet=()=>{ $("net-status").classList.toggle("offline",!navigator.onLine); $("net-status-text").textContent=navigator.onLine?"Online":"Offline Mode"; };
+  updNet(); window.addEventListener("online",()=>{updNet();startFirebaseSync();}); window.addEventListener("offline",updNet);
 
-  const updNet = () => { $("net-status").classList.toggle("offline", !navigator.onLine); $("net-status-text").textContent = navigator.onLine ? "Online" : "Offline"; };
-  updNet(); window.addEventListener("online", () => { updNet(); pullAll(); }); window.addEventListener("offline", updNet);
-  renderQuotes(); renderCatalog(); renderBasket(); pullAll(); setInterval(pullAll, 20000);
+  $("hint-staff").textContent=state.pins.staff; $("hint-owner").textContent=state.pins.owner;
+  renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); renderRepeatedCustomer(); startFirebaseSync();
+  setInterval(()=>{ if(state.quotes.length>1 && !$("section-customer").classList.contains("hidden")){quoteIndex++;renderQuotesWidget();} },7000);
 })();
 </script>
 </body>
