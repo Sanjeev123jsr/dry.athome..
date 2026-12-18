@@ -7,8 +7,32 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link id="pwa-manifest" rel="manifest">
-<title>Dry at Home — Unified Customer, Rider GPS & POS App v5 (Jamshedpur)</title>
-<style>/* 1. Header ke neeche content ko overlap hone se bachayein */
+<title> Dry at Home — Unified Customer, Rider GPS & POS App v5 (Jamshedpur)</title>
+<style id="dry-at-home-layout-fix">
+  /* 1. Header overlap fix: solid/clean height + no fade bleeding over inputs */
+  header, [class*="header"] {
+    position: relative !important;
+    z-index: 2 !important;
+    overflow: hidden !important;
+  }
+
+  /* 2. Input & "View My Orders" button row: single clean line / no cramped cut */
+  input[type="tel"], input[placeholder*="Mobile"], input[placeholder*="10-digit"] {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  button, [role="button"] {
+    max-width: 100% !important;
+  }
+
+  /* 3. Filter pills container: force horizontal scroll instead of edge clipping */
+  [class*="filter"], [class*="category"], [class*="chip"], [class*="tab"] {
+    max-width: 100% !important;
+  }
+  [class*="filter"] > , [class="category"] > , [class="chip"] > * {
+    flex-shrink: 0 !important;
+  }
+</style>
 header {
   position: sticky;
   top: 0;
