@@ -693,7 +693,7 @@
           <div class="card" style="background:var(--card-subtle);">
             <h3>☁️ Live Cloud Sync (Firebase Realtime DB URL)</h3>
             <div class="row" style="align-items:flex-end;">
-              <div><label style="font-size:0.78rem;font-weight:700;">Firebase Realtime DB URL</label><input type="url" id="cfg-firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com" style="margin:0;"></div>
+              <div><label style="font-size:0.78rem;font-weight:700;">Firebase Realtime DB URL</label><input type="url" id="cfg-firebase-url" placeholder="https://dry-at-home-default-rtdb.asia-southeast1.firebasedatabase.app" style="margin:0;"></div>
               <button class="btn-primary" data-action="saveFirebaseUrl" style="flex:0.45;">Save & Connect</button>
             </div>
           </div>
@@ -799,7 +799,7 @@
   const FK_CAT_MAP = { daily:[1,2,3,4,5,24], ethnic:[6,7,8,9,10,11], winter:[12,13,14,15,16,17,18,19,20], extras:[21,22,23] };
   const STAGES = ["Booked","Picked Up","Washing","Steam Press","Out for Delivery","Delivered"];
   const MIN_ORDER_AMOUNT = 299;
-  const DEFAULT_FIREBASE_DB_URL = "https://dry-at-home-default-rtdb.firebaseio.com";
+  const DEFAULT_FIREBASE_DB_URL = "https://dry-at-home-default-rtdb.asia-southeast1.firebasedatabase.app";
   const $ = id => document.getElementById(id);
 
   const load = (k, d) => { try { const r = localStorage.getItem(k); return r === null ? d : JSON.parse(r); } catch { return d; } };
@@ -807,7 +807,7 @@
   const showToast = (msg, type="info") => {
     const wrap = $("toast-wrap"); if (!wrap) return;
     const el = document.createElement("div"); el.className = `toast ${type}`; el.textContent = msg; wrap.appendChild(el);
-    setTimeout(() => el.remove(), 2600);
+    setTimeout(() => el.remove(), 3200);
   };
   const normalizePhoneKey = p => {
     const d = String(p || "").replace(/\D+/g, "");
@@ -871,15 +871,28 @@
 
   const upiLinkForOrder = o => `upi://pay?pa=${encodeURIComponent(state.shop.upi||"9097037207@upi")}&pn=${encodeURIComponent(state.shop.name||"Dry at Home")}&am=${o.total}&cu=INR&tn=${encodeURIComponent("Order "+o.id)}`;
 
-  const getFirebaseUrl = () => {
-    let u = (localStorage.getItem("dah_v6_firebase_url") || DEFAULT_FIREBASE_DB_URL).trim().replace(/^"+|"+$/g,"").replace(/\/+$/,"");
-    const m = u.match(/\/database\/([^/]+)\/data/i); if (m) u = `https://${m[1]}.firebaseio.com`;
+  const normalizeFirebaseUrl = raw => {
+    let u = String(raw || "").trim().replace(/^"+|"+$/g,"").replace(/\/+$/,"").replace(/^HTTPS:\/\//i,"https://");
+    const m = u.match(/\/database\/([^/]+)\/data/i);
+    if (m) u = `https://${m[1]}.firebaseio.com`;
     return /^https?:\/\//i.test(u) && !u.includes("YOUR_DB_URL") ? u : DEFAULT_FIREBASE_DB_URL;
   };
 
+  const getFirebaseUrl = () => normalizeFirebaseUrl(localStorage.getItem("dah_v6_firebase_url") || DEFAULT_FIREBASE_DB_URL);
+
   async function pushOrderToFirebase(ord) {
     if (!ord || !ord.id || !navigator.onLine) return;
-    try { await fetch(`${getFirebaseUrl()}/orders/${encodeURIComponent(ord.id)}.json`, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(ord) }); } catch {}
+    const safeId = String(ord.id).replace(/[.#$[\]/]/g, "-");
+    try {
+      const r = await fetch(`${getFirebaseUrl()}/orders/${encodeURIComponent(safeId)}.json`, {
+        method:"PUT",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({ ...ord, id: safeId })
+      });
+      if (!r.ok) showToast(`Firebase sync error (${r.status})`, "error");
+    } catch {
+      showToast("Firebase network error", "warn");
+    }
   }
 
   function applyStreamSnapshot(path, data) {
@@ -1302,7 +1315,7 @@
     else if (act==="settleRiderPayout") { const rk=decodeURIComponent(btn.dataset.riderKey), amt=Number(btn.dataset.pending); state.riderSettlements[rk]=Number(state.riderSettlements[rk]||0)+amt; save("dah_v6_rider_settlements",state.riderSettlements); state.expenses.unshift({date:new Date().toLocaleDateString("en-IN"),desc:"Rider Payout — "+parseRiderParts(rk).name,cat:"Staff & Misc",amount:amt}); save("dah_v6_expenses",state.expenses); renderPOS(); }
     else if (act==="addPosQuoteEntry"||act==="addQuoteEntry") { const t=($("pos-new-quote-text").value||$("new-quote-text").value).trim(); if(!t) return; state.quotes.push({text:t,author:($("pos-new-quote-author").value||$("new-quote-author").value).trim()||"Dry at Home • Jamshedpur"}); save("dah_v7_quotes",state.quotes); $("pos-new-quote-text").value=""; $("new-quote-text").value=""; quoteIndex=state.quotes.length-1; renderQuotesWidget(); renderPOS(); }
     else if (act==="delQuoteEntry") { state.quotes.splice(Number(btn.dataset.idx),1); save("dah_v7_quotes",state.quotes); quoteIndex=0; renderQuotesWidget(); renderPOS(); }
-    else if (act==="saveFirebaseUrl") { save("dah_v6_firebase_url",$("cfg-firebase-url").value.trim()); startFirebaseSync(); showToast("Firebase saved!"); }
+    else if (act==="saveFirebaseUrl") { const norm=normalizeFirebaseUrl($("cfg-firebase-url").value); localStorage.setItem("dah_v6_firebase_url",norm); $("cfg-firebase-url").value=norm; startFirebaseSync(); showToast("Firebase saved!"); }
     else if (act==="saveShopProfile") { state.shop={name:$("cfg-shop-name").value.trim()||state.shop.name,sub:$("cfg-shop-sub").value.trim()||state.shop.sub,upi:$("cfg-upi-id").value.trim()||state.shop.upi,commPct:Number($("cfg-comm-pct").value||10),commMin:Number($("cfg-comm-min").value||15)}; save("dah_v6_shop",state.shop); renderHeader(); showToast("Saved!"); }
     else if (act==="saveLogoSettings") { const t=$("logo-type-select").value, em=$("logo-emoji-input").value.trim()||"👔", f=$("logo-file-input").files[0]; if(t==="image"&&f){const r=new FileReader();r.onload=()=>{state.logo={type:"image",emoji:em,dataUrl:r.result};save("dah_v6_logo",state.logo);renderHeader();};r.readAsDataURL(f);}else{state.logo={type:t,emoji:em,dataUrl:state.logo.dataUrl};save("dah_v6_logo",state.logo);renderHeader();} }
     else if (act==="saveGarmentRates") { document.querySelectorAll(".owner-rate-inp").forEach(i=>{const g=state.garments.find(x=>x.id===Number(i.dataset.gid));if(g&&Number(i.value)>0)g.price=Number(i.value);}); save("dah_v7_garments",state.garments); renderCatalog(); renderBasket(); showToast("Rates saved!"); }
@@ -1352,6 +1365,7 @@
   const updNet=()=>{ $("net-status").classList.toggle("offline",!navigator.onLine); $("net-status-text").textContent=navigator.onLine?"Online":"Offline Mode"; };
   updNet(); window.addEventListener("online",()=>{updNet();startFirebaseSync();}); window.addEventListener("offline",updNet);
 
+  localStorage.setItem("dah_v6_firebase_url", getFirebaseUrl());
   $("hint-staff").textContent=state.pins.staff; $("hint-owner").textContent=state.pins.owner;
   renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); renderRepeatedCustomer(); startFirebaseSync();
   setInterval(()=>{ if(state.quotes.length>1 && !$("section-customer").classList.contains("hidden")){quoteIndex++;renderQuotesWidget();} },7000);
