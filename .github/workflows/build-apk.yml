@@ -47,9 +47,9 @@ jobs:
           rm -rf android/app/src/main/res/icon
           find android/app/src/main/res -type f \( -iname ".jpg" -o -iname ".jpeg" \) -delete
 
-          # Create drawable background so @drawable/ic_launcher_background always exists
+          # Create valid drawable background so @drawable/ic_launcher_background exists
           mkdir -p android/app/src/main/res/drawable
-          printf '%s' 'PHNocGUgeG1sbnM6YW5kcm9pZD0iaHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lkIiBhbmRyb2lkOnNoYXBlPSJyZWN0YW5nbGUiPjxzb2xpZCBhbmRyb2lkOmNvbG9yPSIjMEYyOTQyIi8+PC9zaGFwZT4K' | base64 -d > android/app/src/main/res/drawable/ic_launcher_background.xml
+          printf '%s' 'PHNoYXBlIHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCIgYW5kcm9pZDpzaGFwZT0icmVjdGFuZ2xlIj48c29saWQgYW5kcm9pZDpjb2xvcj0iIzBGMjk0MiIvPjwvc2hhcGU+Cg==' | base64 -d > android/app/src/main/res/drawable/ic_launcher_background.xml
 
           # Fix any mipmap-anydpi-v26 XMLs pointing to missing mipmap/ic_launcher_background
           if [ -d "android/app/src/main/res/mipmap-anydpi-v26" ]; then
