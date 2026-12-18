@@ -222,6 +222,28 @@
     body { background: #fff; overflow: visible; }
     .print-area { display: block !important; font-family: monospace; width: 76mm; margin: 0 auto; font-size: 12px; }
   }
+
+  .tag-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .tag-modal { background: #fff; border-radius: 16px; max-width: 780px; width: 100%; max-height: 90vh; overflow: auto; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+  .tag-preview-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .garment-tag-card { width: 50mm; min-height: 25mm; border: 1px dashed #334155; border-radius: 4px; padding: 2mm 2.5mm; background: #fff; display: flex; flex-direction: column; justify-content: space-between; font-family: system-ui, sans-serif; color: #0f172a; page-break-inside: avoid; break-inside: avoid; }
+  .garment-tag-top { display: flex; justify-content: space-between; font-size: 7.5pt; font-weight: 800; }
+  .garment-tag-name { font-size: 7pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .garment-tag-note { font-size: 6pt; color: #92400e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .garment-tag-bars { height: 5.5mm; display: flex; align-items: stretch; gap: 0.3mm; margin: 1mm 0; }
+  .garment-tag-bars span { background: #0f172a; display: inline-block; }
+  .garment-tag-bot { display: flex; justify-content: space-between; font-size: 7pt; font-weight: 700; }
+  body.printing-tags .no-print, body.printing-tags #print-area { display: none !important; }
+  body.printing-tags .tag-modal-backdrop { position: static; background: #fff; padding: 0; }
+  body.printing-tags .tag-modal { box-shadow: none; max-height: none; padding: 0; border-radius: 0; }
+  body.printing-tags .tag-modal-toolbar { display: none !important; }
+  body.printing-tags .tag-preview-grid { display: block; margin: 0; }
+  body.printing-tags .garment-tag-card { border: none; border-radius: 0; page-break-after: always; break-after: page; }
+  body.printing-tags .garment-tag-card:last-child { page-break-after: auto; break-after: auto; }
+  @media print {
+    body.printing-tags @page { size: 50mm 25mm; margin: 0; }
+  }
+
 </style>
 </head>
 <body>
@@ -546,11 +568,21 @@
         </div>
         <div id="pos-new-order-banner" class="hidden" style="background:#f0fdf4;border:1px solid #86efac;color:#14532d;padding:10px 14px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.84rem;">
           <div><strong>🔔 New Customer Order Received!</strong> <span id="pos-new-order-text"></span></div>
-          <button class="btn-success btn-sm" data-action="dismissNewOrderAlert">Got it</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <a id="pos-new-order-wa" href="#" target="_blank" class="btn-outline btn-sm" style="text-decoration:none;">💬 WA</a>
+            <a id="pos-new-order-sms" href="#" class="btn-outline btn-sm" style="text-decoration:none;">✉️ SMS</a>
+            <button class="btn-outline btn-sm" data-action="toggleAlertMute" id="btn-mute-alerts">🔊 Sound On</button>
+            <button class="btn-success btn-sm" data-action="dismissNewOrderAlert">Got it</button>
+          </div>
         </div>
         <div id="pos-delivered-banner" class="hidden" style="background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;padding:10px 14px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.84rem;">
           <div><strong>✅ Order Delivered by Rider!</strong> <span id="pos-delivered-text"></span></div>
-          <button class="btn-primary btn-sm" data-action="dismissDeliveredAlert">Got it</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <a id="pos-delivered-wa" href="#" target="_blank" class="btn-outline btn-sm" style="text-decoration:none;">💬 WA</a>
+            <a id="pos-delivered-sms" href="#" class="btn-outline btn-sm" style="text-decoration:none;">✉️ SMS</a>
+            <button class="btn-outline btn-sm" data-action="toggleAlertMute" id="btn-mute-alerts-del">🔊 Sound On</button>
+            <button class="btn-primary btn-sm" data-action="dismissDeliveredAlert">Got it</button>
+          </div>
         </div>
         <div class="kpi-grid" id="pos-kpis"></div>
 
@@ -772,6 +804,23 @@
 </footer>
 <div id="print-area" class="print-area hidden"></div>
 
+<div id="tag-print-modal" class="tag-modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="tag-modal-title">
+  <div class="tag-modal">
+    <div class="tag-modal-toolbar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:10px;">
+      <div>
+        <h3 id="tag-modal-title" style="margin:0;">🏷️ Garment Tag Print Preview</h3>
+        <small id="tag-modal-sub" style="color:var(--muted);"></small>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="btn-primary btn-sm" data-action="printTagLabelsNow">🖨️ Print 50×25mm Tags</button>
+        <button type="button" class="btn-outline btn-sm" data-action="closeTagModal">✕ Close</button>
+      </div>
+    </div>
+    <div id="tag-preview-grid" class="tag-preview-grid"></div>
+  </div>
+</div>
+
+
 <script>
 (() => {
   const DEFAULT_SVG = `<svg viewBox="0 0 64 64" fill="none"><path d="M32 10C32 10 27 12 27 16C27 18.5 29.5 20 32 20" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M16 27L32 19L48 27" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 27L13 35L19 38L22 33V50H42V33L45 38L51 35L46 27" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 31C32 31 26 38 26 42C26 45.3 28.7 48 32 48C35.3 48 38 45.3 38 42C38 38 32 31 32 31Z" fill="#38bdf8"/></svg>`;
@@ -922,6 +971,7 @@
       }
     }
     save("dah_v6_orders", state.orders); save("dah_v6_order_seq", state.orderSeq);
+    scanOrdersForAlerts(state.orders);
     renderTrackedOrder(false);
     if (unlockedHistoryPhoneKey) renderMyOrderHistory(unlockedHistoryPhoneKey, false);
     if (state.role) renderPOS();
@@ -930,21 +980,94 @@
     if (delOrd) { lastNotifiedDeliveredKey = `${delOrd.id}:5`; showToast(`✅ Delivered: ${delOrd.id}`); }
   }
 
+  async function pushConfigToFirebase(key, value) {
+    if (!navigator.onLine || !key) return;
+    try {
+      const r = await fetch(`${getFirebaseUrl()}/config/${encodeURIComponent(key)}.json`, {
+        method:"PUT",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(value)
+      });
+      if (!r.ok) showToast(`Config sync error (${r.status})`, "warn");
+    } catch {}
+  }
+
+  function applyConfigSnapshot(cfg) {
+    if (!cfg || typeof cfg !== "object") return;
+    let changed = false;
+    if (cfg.shop && typeof cfg.shop === "object") {
+      state.shop = { ...state.shop, ...cfg.shop };
+      save("dah_v6_shop", state.shop);
+      changed = true;
+    }
+    if (Array.isArray(cfg.garments) && cfg.garments.length) {
+      state.garments = cfg.garments;
+      save("dah_v7_garments", state.garments);
+      changed = true;
+    }
+    if (Array.isArray(cfg.quotes) && cfg.quotes.length) {
+      state.quotes = cfg.quotes;
+      save("dah_v7_quotes", state.quotes);
+      changed = true;
+    }
+    if (cfg.logo && typeof cfg.logo === "object") {
+      state.logo = { ...state.logo, ...cfg.logo };
+      save("dah_v6_logo", state.logo);
+      changed = true;
+    }
+    if (Array.isArray(cfg.riders) && cfg.riders.length) {
+      state.riders = cfg.riders;
+      save("dah_v6_riders", state.riders);
+      changed = true;
+    }
+    if (cfg.pins && typeof cfg.pins === "object") {
+      state.pins = { ...state.pins, ...cfg.pins };
+      save("dah_v6_pins", state.pins);
+      if ($("hint-staff")) $("hint-staff").textContent = state.pins.staff;
+      if ($("hint-owner")) $("hint-owner").textContent = state.pins.owner;
+      changed = true;
+    }
+    if (changed) {
+      renderHeader();
+      renderQuotesWidget();
+      renderCatalog();
+      renderBasket();
+      if (state.role) renderPOS();
+      if (state.loggedRider) renderRiderDuty();
+    }
+  }
+
+  async function pullConfigFromFirebase() {
+    if (!navigator.onLine) return;
+    try {
+      const r = await fetch(`${getFirebaseUrl()}/config.json`, { cache:"no-store" });
+      if (r.ok) applyConfigSnapshot(await r.json());
+    } catch {}
+  }
+
   async function pullOrdersFromFirebase() {
     if (!navigator.onLine) return;
     try { const r = await fetch(`${getFirebaseUrl()}/orders.json`, { cache:"no-store" }); if (r.ok) applyStreamSnapshot("/", await r.json()); } catch {}
   }
 
+  let configStreamSource = null;
   function startFirebaseSync() {
     pullOrdersFromFirebase();
+    pullConfigFromFirebase();
     if (orderPollTimer) clearInterval(orderPollTimer);
-    orderPollTimer = setInterval(pullOrdersFromFirebase, 8000);
+    orderPollTimer = setInterval(() => { pullOrdersFromFirebase(); pullConfigFromFirebase(); }, 8000);
     if (orderStreamSource) { orderStreamSource.close(); orderStreamSource = null; }
+    if (configStreamSource) { configStreamSource.close(); configStreamSource = null; }
     if (!navigator.onLine) return;
     const es = new EventSource(`${getFirebaseUrl()}/orders.json`);
     orderStreamSource = es;
     const onEv = ev => { try { const p = JSON.parse(ev.data); applyStreamSnapshot(p.path, p.data); } catch {} };
     es.addEventListener("put", onEv); es.addEventListener("patch", onEv); es.onerror = () => { if (!navigator.onLine) es.close(); };
+
+    const ces = new EventSource(`${getFirebaseUrl()}/config.json`);
+    configStreamSource = ces;
+    const onCfgEv = () => { pullConfigFromFirebase(); };
+    ces.addEventListener("put", onCfgEv); ces.addEventListener("patch", onCfgEv); ces.onerror = () => { if (!navigator.onLine) ces.close(); };
   }
 
   function syncBottomNav() {
@@ -1128,6 +1251,146 @@
       </div>`).join("") : `<p style="color:var(--muted);font-size:0.84rem;">Abhi koi order assign nahi hai.</p>`;
   }
 
+
+  function buildTagBarcode(text) {
+    const seed = String(text || "DAH").split("").reduce((a, c, i) => a + c.charCodeAt(0) * (i + 3), 19);
+    let out = "";
+    for (let i = 0; i < 32; i++) {
+      const v = (seed * (i + 5)) % 11;
+      const w = v < 3 ? 0.4 : v < 7 ? 0.9 : 1.4;
+      const g = (i % 3 === 0) ? 0.5 : 0.25;
+      out += `<span style="width:${w}mm;margin-right:${g}mm;"></span>`;
+    }
+    return out;
+  }
+  function openTagPrintModal(ord) {
+    if (!ord) return;
+    const notesMap = ord.garmentNotes || {};
+    const cards = [];
+    (ord.items || []).forEach((it, itemIdx) => {
+      const qty = Math.max(1, Number(it.qty || 1));
+      for (let c = 1; c <= qty; c++) {
+        const key = `${it.name} #${c}`;
+        const note = notesMap[key] || ord.notes || "";
+        const code = `${ord.id}-${itemIdx + 1}/${qty}`;
+        cards.push(`
+          <div class="garment-tag-card">
+            <div class="garment-tag-top"><span>${ord.id}</span><span>OTP:${ensureOrderOtp(ord)}</span></div>
+            <div class="garment-tag-name"><strong>${it.name}</strong> (${c}/${qty})</div>
+            ${note ? `<div class="garment-tag-note">Note: ${note}</div>` : ""}
+            <div class="garment-tag-bars">${buildTagBarcode(code)}</div>
+            <div class="garment-tag-bot"><span>${ord.locality || ""}</span><span>₹${it.price || 0}</span></div>
+          </div>
+        `);
+      }
+    });
+    $("tag-modal-sub").textContent = `${ord.id} • ${ord.name} (${ord.phone}) • ${cards.length} tag(s)`;
+    $("tag-preview-grid").innerHTML = cards.join("") || `<p style="color:var(--muted);">No items to tag.</p>`;
+    $("tag-print-modal").classList.remove("hidden");
+  }
+
+
+  let knownOrderIds = new Set(state.orders.map(o => o.id));
+  let knownDeliveredIds = new Set(state.orders.filter(o => Number(o.stage) >= 5).map(o => o.id));
+  let posAlertsInitialized = false;
+  let posAlertMuted = load("dah_v6_alert_muted", false);
+
+  function syncMuteButtons() {
+    const label = posAlertMuted ? "🔇 Muted" : "🔊 Sound On";
+    if ($("btn-mute-alerts")) $("btn-mute-alerts").textContent = label;
+    if ($("btn-mute-alerts-del")) $("btn-mute-alerts-del").textContent = label;
+  }
+
+  function buildAlertContactLinks(ord, kind) {
+    const phone = normalizePhoneKey(ord && ord.phone);
+    const msg = kind === "delivered"
+      ? `Dry at Home: Aapka order ${ord.id} (${ord.name}) deliver ho gaya hai. Total: ₹${ord.total || 0}.`
+      : `Dry at Home: Aapka naya order ${ord.id} confirm ho gaya hai. Total: ₹${ord.total || 0}.`;
+    return {
+      wa: phone ? `https://wa.me/91${phone}?text=${encodeURIComponent(msg)}` : "#",
+      sms: phone ? `sms:${phone}?body=${encodeURIComponent(msg)}` : "#"
+    };
+  }
+
+  function playAlertBeep(freq = 880, duration = 0.22) {
+    if (posAlertMuted) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx.close().catch(()=>{}); }, duration * 1000);
+    } catch {}
+  }
+
+  function triggerBrowserAlert(title, body) {
+    if (posAlertMuted) return;
+    if ("Notification" in window && Notification.permission === "granted") {
+      try { new Notification(title, { body }); } catch {}
+    }
+  }
+
+  function showPosNewOrderAlert(ord) {
+    if (!ord) return;
+    const banner = $("pos-new-order-banner");
+    const txt = $("pos-new-order-text");
+    if (banner && txt) {
+      txt.textContent = `${ord.id} — ${ord.name} (${ord.locality || ""}) • ₹${ord.total || 0}`;
+      const links = buildAlertContactLinks(ord, "new");
+      if ($("pos-new-order-wa")) $("pos-new-order-wa").href = links.wa;
+      if ($("pos-new-order-sms")) $("pos-new-order-sms").href = links.sms;
+      banner.classList.remove("hidden");
+    }
+    syncMuteButtons();
+    showToast(`🔔 New Order: ${ord.id} (₹${ord.total || 0})`);
+    playAlertBeep(920, 0.25);
+    triggerBrowserAlert("New Order Received", `${ord.id} — ${ord.name} (₹${ord.total || 0})`);
+  }
+
+  function showPosDeliveredAlert(ord) {
+    if (!ord) return;
+    const banner = $("pos-delivered-banner");
+    const txt = $("pos-delivered-text");
+    if (banner && txt) {
+      txt.textContent = `${ord.id} — ${ord.name} • Rider: ${ord.rider || "Assigned"} • ₹${ord.total || 0}`;
+      const links = buildAlertContactLinks(ord, "delivered");
+      if ($("pos-delivered-wa")) $("pos-delivered-wa").href = links.wa;
+      if ($("pos-delivered-sms")) $("pos-delivered-sms").href = links.sms;
+      banner.classList.remove("hidden");
+    }
+    syncMuteButtons();
+    showToast(`✅ Delivered: ${ord.id}`);
+    playAlertBeep(620, 0.3);
+    triggerBrowserAlert("Order Delivered", `${ord.id} — ${ord.name} delivered by ${ord.rider || "rider"}.`);
+  }
+
+  function scanOrdersForAlerts(sourceOrders) {
+    if (!posAlertsInitialized) {
+      knownOrderIds = new Set(sourceOrders.map(o => o.id));
+      knownDeliveredIds = new Set(sourceOrders.filter(o => Number(o.stage) >= 5).map(o => o.id));
+      posAlertsInitialized = true;
+      return;
+    }
+    for (const o of sourceOrders) {
+      if (!o || !o.id) continue;
+      if (!knownOrderIds.has(o.id)) {
+        knownOrderIds.add(o.id);
+        showPosNewOrderAlert(o);
+      }
+      if (Number(o.stage) >= 5 && !knownDeliveredIds.has(o.id)) {
+        knownDeliveredIds.add(o.id);
+        showPosDeliveredAlert(o);
+      }
+    }
+  }
+
   function renderPOS() {
     $("pos-role-label").textContent = state.role.toUpperCase();
     const isOwner = state.role === "owner";
@@ -1153,7 +1416,7 @@
         <td>${(o.items||[]).map(i=>`${i.name}×${i.qty}`).join(", ")}<br><strong>₹${o.total}</strong> ${o.paid?`<span class="badge badge-ok">PAID</span>`:`<span class="badge badge-danger">DUE</span>`}<br><button class="btn-outline btn-sm" style="margin-top:4px;" data-action="togglePaid" data-idx="${idx}">${o.paid?"Mark Unpaid":"✔ Mark Paid"}</button></td>
         <td><select data-change="stage" data-idx="${idx}" style="margin:0;padding:5px;">${STAGES.map((s,si)=>`<option value="${si}" ${o.stage===si?"selected":""}>${si+1}. ${s}</option>`).join("")}</select></td>
         <td><select data-change="rider" data-idx="${idx}" style="margin:0;padding:5px;"><option value="Unassigned">Unassigned</option>${state.riders.map(r=>`<option value="${r}" ${o.rider===r?"selected":""}>${r}</option>`).join("")}</select><br><a href="${mapUrlForOrder(o)}" target="_blank" class="gps-link">🗺️ Map</a></td>
-        <td><button class="btn-outline btn-sm" data-action="notifyCustWA" data-idx="${idx}">💬 WA</button> <button class="btn-outline btn-sm" data-action="printReceipt" data-idx="${idx}">🧾</button> ${isOwner?`<button class="btn-danger btn-sm" data-action="delOrder" data-idx="${idx}">✕</button>`:""}</td>
+        <td><button class="btn-outline btn-sm" data-action="notifyCustWA" data-idx="${idx}">💬 WA</button> <button class="btn-outline btn-sm" data-action="printTags" data-idx="${idx}">🏷️ Tags</button> <button class="btn-outline btn-sm" data-action="printReceipt" data-idx="${idx}">🧾</button> ${isOwner?`<button class="btn-danger btn-sm" data-action="delOrder" data-idx="${idx}">✕</button>`:""}</td>
       </tr>`).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No orders.</td></tr>`;
 
     const dMap = {};
@@ -1241,7 +1504,7 @@
       state.orderSeq++; save("dah_v6_order_seq",state.orderSeq);
       const ord = { id:`DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`, date:new Date().toLocaleDateString("en-IN"), name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, rider:"Unassigned" };
       state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",state.orders); pushOrderToFirebase(ord); broadcast("orders_updated");
-      $("track-input").value=ord.id; renderTrackedOrder(false); $("btn-copy-sync").classList.remove("hidden"); showToast(`Booked ${ord.id} (₹${ord.total})`);
+      knownOrderIds.add(ord.id); $("track-input").value=ord.id; renderTrackedOrder(false); $("btn-copy-sync").classList.remove("hidden"); showPosNewOrderAlert(ord);
       if (act==="bookWhatsApp") { const code="DAH_SYNC:"+btoa(unescape(encodeURIComponent(JSON.stringify(ord)))); window.open(`https://wa.me/919097037207?text=${encodeURIComponent(`*Dry at Home (${ord.id})*\n${name} (${phone}) • ₹${ord.total}\n${code}`)}`,"_blank"); }
       state.basket=[]; $("cust-notes").value=""; renderCatalog(); renderBasket();
     } else if (act==="copyLastSync") {
@@ -1302,7 +1565,7 @@
     else if (act==="soloRiderWA") window.open(`https://wa.me/?text=${encodeURIComponent("Live GPS: https://www.google.com/maps?q="+$("rider-solo-coords").value.replace(/\s+/g,""))}`,"_blank");
     else if (act==="unlockPOS") {
       const p=$("pos-pin-input").value.trim(); if(p===state.pins.owner) state.role="owner"; else if(p===state.pins.staff) state.role="staff"; else return showToast("Galat PIN","error");
-      $("pos-pin-input").value=""; $("pos-gate").classList.add("hidden"); $("pos-dashboard").classList.remove("hidden"); renderPOS();
+      $("pos-pin-input").value=""; if("Notification" in window && Notification.permission==="default"){Notification.requestPermission().catch(()=>{});} $("pos-gate").classList.add("hidden"); $("pos-dashboard").classList.remove("hidden"); renderPOS();
     } else if (act==="switchToOwner") { const p=prompt("Owner PIN:"); if(p===state.pins.owner){state.role="owner";renderPOS();} }
     else if (act==="lockPOS") { state.role=null; $("pos-gate").classList.remove("hidden"); $("pos-dashboard").classList.add("hidden"); }
     else if (act==="posSubTab") { ["orders","quotes","sync","rider","finance","settings"].forEach(k=>{ $("pos-sub-"+k).classList.toggle("hidden",k!==btn.dataset.sub); $("subbtn-"+k).classList.toggle("active",k===btn.dataset.sub); }); }
@@ -1313,16 +1576,16 @@
     else if (act==="addExpense") { const d=$("exp-desc").value.trim(), a=Number($("exp-amt").value); if(!d||a<=0) return; const raw=$("exp-date").value; const date=raw?raw.split("-").reverse().map(Number).join("/"):new Date().toLocaleDateString("en-IN"); state.expenses.unshift({date,desc:d,cat:$("exp-cat").value,amount:a}); save("dah_v6_expenses",state.expenses); $("exp-desc").value=""; $("exp-amt").value=""; renderPOS(); }
     else if (act==="delExp") { state.expenses.splice(Number(btn.dataset.idx),1); save("dah_v6_expenses",state.expenses); renderPOS(); }
     else if (act==="settleRiderPayout") { const rk=decodeURIComponent(btn.dataset.riderKey), amt=Number(btn.dataset.pending); state.riderSettlements[rk]=Number(state.riderSettlements[rk]||0)+amt; save("dah_v6_rider_settlements",state.riderSettlements); state.expenses.unshift({date:new Date().toLocaleDateString("en-IN"),desc:"Rider Payout — "+parseRiderParts(rk).name,cat:"Staff & Misc",amount:amt}); save("dah_v6_expenses",state.expenses); renderPOS(); }
-    else if (act==="addPosQuoteEntry"||act==="addQuoteEntry") { const t=($("pos-new-quote-text").value||$("new-quote-text").value).trim(); if(!t) return; state.quotes.push({text:t,author:($("pos-new-quote-author").value||$("new-quote-author").value).trim()||"Dry at Home • Jamshedpur"}); save("dah_v7_quotes",state.quotes); $("pos-new-quote-text").value=""; $("new-quote-text").value=""; quoteIndex=state.quotes.length-1; renderQuotesWidget(); renderPOS(); }
-    else if (act==="delQuoteEntry") { state.quotes.splice(Number(btn.dataset.idx),1); save("dah_v7_quotes",state.quotes); quoteIndex=0; renderQuotesWidget(); renderPOS(); }
+    else if (act==="addPosQuoteEntry"||act==="addQuoteEntry") { const t=($("pos-new-quote-text").value||$("new-quote-text").value).trim(); if(!t) return; state.quotes.push({text:t,author:($("pos-new-quote-author").value||$("new-quote-author").value).trim()||"Dry at Home • Jamshedpur"}); save("dah_v7_quotes",state.quotes); pushConfigToFirebase("quotes",state.quotes); broadcast("config_updated"); $("pos-new-quote-text").value=""; $("new-quote-text").value=""; quoteIndex=state.quotes.length-1; renderQuotesWidget(); renderPOS(); }
+    else if (act==="delQuoteEntry") { state.quotes.splice(Number(btn.dataset.idx),1); save("dah_v7_quotes",state.quotes); pushConfigToFirebase("quotes",state.quotes); broadcast("config_updated"); quoteIndex=0; renderQuotesWidget(); renderPOS(); }
     else if (act==="saveFirebaseUrl") { const norm=normalizeFirebaseUrl($("cfg-firebase-url").value); localStorage.setItem("dah_v6_firebase_url",norm); $("cfg-firebase-url").value=norm; startFirebaseSync(); showToast("Firebase saved!"); }
-    else if (act==="saveShopProfile") { state.shop={name:$("cfg-shop-name").value.trim()||state.shop.name,sub:$("cfg-shop-sub").value.trim()||state.shop.sub,upi:$("cfg-upi-id").value.trim()||state.shop.upi,commPct:Number($("cfg-comm-pct").value||10),commMin:Number($("cfg-comm-min").value||15)}; save("dah_v6_shop",state.shop); renderHeader(); showToast("Saved!"); }
-    else if (act==="saveLogoSettings") { const t=$("logo-type-select").value, em=$("logo-emoji-input").value.trim()||"👔", f=$("logo-file-input").files[0]; if(t==="image"&&f){const r=new FileReader();r.onload=()=>{state.logo={type:"image",emoji:em,dataUrl:r.result};save("dah_v6_logo",state.logo);renderHeader();};r.readAsDataURL(f);}else{state.logo={type:t,emoji:em,dataUrl:state.logo.dataUrl};save("dah_v6_logo",state.logo);renderHeader();} }
-    else if (act==="saveGarmentRates") { document.querySelectorAll(".owner-rate-inp").forEach(i=>{const g=state.garments.find(x=>x.id===Number(i.dataset.gid));if(g&&Number(i.value)>0)g.price=Number(i.value);}); save("dah_v7_garments",state.garments); renderCatalog(); renderBasket(); showToast("Rates saved!"); }
-    else if (act==="resetGarmentRates") { state.garments=DEFAULT_GARMENTS.slice(); save("dah_v7_garments",state.garments); renderCatalog(); renderBasket(); renderPOS(); }
-    else if (act==="updatePINs") { state.pins={staff:$("cfg-staff-pin").value.trim()||"1111",owner:$("cfg-owner-pin").value.trim()||"1234"}; save("dah_v6_pins",state.pins); $("hint-staff").textContent=state.pins.staff; $("hint-owner").textContent=state.pins.owner; showToast("PINs updated!"); }
-    else if (act==="addRiderEntry") { const entry=formatRiderDisplay({name:$("new-rider-name").value.trim(),phone:$("new-rider-phone").value.trim(),vehicle:$("new-rider-vehicle").value.trim().toUpperCase()}); if(!entry) return; state.riders.push(entry); save("dah_v6_riders",state.riders); $("new-rider-name").value=""; $("new-rider-phone").value=""; $("new-rider-vehicle").value=""; renderPOS(); }
-    else if (act==="delRiderEntry") { state.riders.splice(Number(btn.dataset.idx),1); save("dah_v6_riders",state.riders); renderPOS(); }
+    else if (act==="saveShopProfile") { state.shop={name:$("cfg-shop-name").value.trim()||state.shop.name,sub:$("cfg-shop-sub").value.trim()||state.shop.sub,upi:$("cfg-upi-id").value.trim()||state.shop.upi,commPct:Number($("cfg-comm-pct").value||10),commMin:Number($("cfg-comm-min").value||15)}; save("dah_v6_shop",state.shop); pushConfigToFirebase("shop",state.shop); broadcast("config_updated"); renderHeader(); showToast("Saved & synced!"); }
+    else if (act==="saveLogoSettings") { const t=$("logo-type-select").value, em=$("logo-emoji-input").value.trim()||"👔", f=$("logo-file-input").files[0]; if(t==="image"&&f){const r=new FileReader();r.onload=()=>{state.logo={type:"image",emoji:em,dataUrl:r.result};save("dah_v6_logo",state.logo);pushConfigToFirebase("logo",state.logo);broadcast("config_updated");renderHeader();showToast("Logo synced!");};r.readAsDataURL(f);}else{state.logo={type:t,emoji:em,dataUrl:state.logo.dataUrl};save("dah_v6_logo",state.logo);pushConfigToFirebase("logo",state.logo);broadcast("config_updated");renderHeader();showToast("Logo synced!");} }
+    else if (act==="saveGarmentRates") { document.querySelectorAll(".owner-rate-inp").forEach(i=>{const g=state.garments.find(x=>x.id===Number(i.dataset.gid));if(g&&Number(i.value)>0)g.price=Number(i.value);}); save("dah_v7_garments",state.garments); pushConfigToFirebase("garments",state.garments); broadcast("config_updated"); renderCatalog(); renderBasket(); showToast("Rates saved & synced!"); }
+    else if (act==="resetGarmentRates") { state.garments=DEFAULT_GARMENTS.slice(); save("dah_v7_garments",state.garments); pushConfigToFirebase("garments",state.garments); broadcast("config_updated"); renderCatalog(); renderBasket(); renderPOS(); }
+    else if (act==="updatePINs") { state.pins={staff:$("cfg-staff-pin").value.trim()||"1111",owner:$("cfg-owner-pin").value.trim()||"1234"}; save("dah_v6_pins",state.pins); pushConfigToFirebase("pins",state.pins); broadcast("config_updated"); $("hint-staff").textContent=state.pins.staff; $("hint-owner").textContent=state.pins.owner; showToast("PINs updated & synced!"); }
+    else if (act==="addRiderEntry") { const entry=formatRiderDisplay({name:$("new-rider-name").value.trim(),phone:$("new-rider-phone").value.trim(),vehicle:$("new-rider-vehicle").value.trim().toUpperCase()}); if(!entry) return; state.riders.push(entry); save("dah_v6_riders",state.riders); pushConfigToFirebase("riders",state.riders); broadcast("config_updated"); $("new-rider-name").value=""; $("new-rider-phone").value=""; $("new-rider-vehicle").value=""; renderPOS(); }
+    else if (act==="delRiderEntry") { state.riders.splice(Number(btn.dataset.idx),1); save("dah_v6_riders",state.riders); pushConfigToFirebase("riders",state.riders); broadcast("config_updated"); renderPOS(); }
     else if (act==="downloadJSON") { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"})); a.download="DryAtHome_Backup.json"; a.click(); }
     else if (act==="importSync"||act==="pasteAndSync") {
       const imp = raw => {
@@ -1332,11 +1595,23 @@
       };
       if(act==="importSync") imp($("sync-textarea").value);
       else navigator.clipboard?.readText().then(t=>{$("sync-textarea").value=t;imp(t);});
+    } else if (act==="printTags") {
+      const o=state.orders[Number(btn.dataset.idx)];
+      openTagPrintModal(o);
+    } else if (act==="closeTagModal") {
+      $("tag-print-modal").classList.add("hidden");
+    } else if (act==="printTagLabelsNow") {
+      document.body.classList.add("printing-tags");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-tags"), 400);
     } else if (act==="printReceipt") {
       const o=state.orders[Number(btn.dataset.idx)];
       $("print-area").innerHTML=`<div style="text-align:center;"><strong>${state.shop.name}</strong><br>${o.id} | ${o.date}</div><hr>${o.name} (${o.phone})<br>${(o.items||[]).map(i=>`${i.name}×${i.qty}=₹${i.price*i.qty}`).join("<br>")}<hr><strong>TOTAL: ₹${o.total}</strong>`;
       window.print();
-    } else if (act==="installPWA" && deferredPrompt) { deferredPrompt.prompt(); deferredPrompt=null; }
+    } else if (act==="dismissNewOrderAlert") { $("pos-new-order-banner").classList.add("hidden"); }
+    else if (act==="dismissDeliveredAlert") { $("pos-delivered-banner").classList.add("hidden"); }
+    else if (act==="toggleAlertMute") { posAlertMuted=!posAlertMuted; save("dah_v6_alert_muted",posAlertMuted); syncMuteButtons(); showToast(posAlertMuted?"Alerts muted":"Alert sound enabled"); }
+    else if (act==="installPWA" && deferredPrompt) { deferredPrompt.prompt(); deferredPrompt=null; }
   });
 
   document.addEventListener("input", e => {
@@ -1350,7 +1625,7 @@
     if (el.id==="rider-solo-order") renderRiderDuty();
     if (el.id==="rider-solo-preset"&&el.value) $("rider-solo-coords").value=el.value;
     if (el.id==="rider-preset-select"&&el.value) $("rider-console-coords").value=el.value;
-    if (el.dataset.change==="stage") { const o=state.orders[Number(el.dataset.idx)]; o.stage=Number(el.value); save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderPOS(); }
+    if (el.dataset.change==="stage") { const o=state.orders[Number(el.dataset.idx)]; o.stage=Number(el.value); if(o.stage>=5){knownDeliveredIds.add(o.id);showPosDeliveredAlert(o);} save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderPOS(); }
     if (el.dataset.change==="rider") { const o=state.orders[Number(el.dataset.idx)]; o.rider=el.value; save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); }
     if (el.id==="restore-json-file"&&el.files[0]) { const r=new FileReader(); r.onload=()=>{try{Object.assign(state,JSON.parse(r.result));save("dah_v6_orders",state.orders);renderHeader();renderQuotesWidget();renderCatalog();renderBasket();renderPOS();showToast("Restored!");}catch{showToast("Invalid JSON","error");}}; r.readAsText(el.files[0]); }
   });
@@ -1391,14 +1666,14 @@
     $("pos-pin-input")?.focus();
   });
 
-  if (syncChannel) syncChannel.onmessage=()=>{ state.orders=load("dah_v6_orders",state.orders); if(state.role)renderPOS(); if(state.loggedRider)renderRiderDuty(); if(unlockedHistoryPhoneKey)renderMyOrderHistory(unlockedHistoryPhoneKey,false); };
+  if (syncChannel) syncChannel.onmessage=(ev)=>{ const type=ev&&ev.data&&ev.data.type; if(type==="config_updated"){ state.shop=load("dah_v6_shop",state.shop); state.garments=load("dah_v7_garments",state.garments); state.quotes=load("dah_v7_quotes",state.quotes); state.logo=load("dah_v6_logo",state.logo); state.riders=load("dah_v6_riders",state.riders); state.pins=load("dah_v6_pins",state.pins); if($("hint-staff"))$("hint-staff").textContent=state.pins.staff; if($("hint-owner"))$("hint-owner").textContent=state.pins.owner; renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); } state.orders=load("dah_v6_orders",state.orders); scanOrdersForAlerts(state.orders); if(state.role)renderPOS(); if(state.loggedRider)renderRiderDuty(); if(unlockedHistoryPhoneKey)renderMyOrderHistory(unlockedHistoryPhoneKey,false); };
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("btn-install-app").classList.remove("hidden");});
   const updNet=()=>{ $("net-status").classList.toggle("offline",!navigator.onLine); $("net-status-text").textContent=navigator.onLine?"Online":"Offline Mode"; };
   updNet(); window.addEventListener("online",()=>{updNet();startFirebaseSync();}); window.addEventListener("offline",updNet);
 
   localStorage.setItem("dah_v6_firebase_url", getFirebaseUrl());
   $("hint-staff").textContent=state.pins.staff; $("hint-owner").textContent=state.pins.owner;
-  renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); renderRepeatedCustomer(); startFirebaseSync();
+  renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); renderRepeatedCustomer(); scanOrdersForAlerts(state.orders); startFirebaseSync();
   if (location.hash === "#pos") { $("nav-pos").classList.remove("hidden"); $("pos-gate").classList.remove("hidden"); switchMainSection("pos"); }
   setInterval(()=>{ if(state.quotes.length>1 && !$("section-customer").classList.contains("hidden")){quoteIndex++;renderQuotesWidget();} },7000);
 })();
