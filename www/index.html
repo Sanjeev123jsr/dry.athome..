@@ -9,7 +9,30 @@
 <link id="pwa-manifest" rel="manifest">
 <title>Dry at Home — Unified Customer, Rider GPS & POS App v5 (Jamshedpur)</title>
 <style>
-  :root {
+  :root {*, *::before, *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  background: var(--bg);
+  background-attachment: scroll;
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+
+header {
+  width: 100%;
+  max-width: 100vw;
+  left: 0;
+  right: 0;
+  overflow-x: hidden;
+}
     --primary: #059669;
     --primary-dark: #064e3b;
     --primary-soft: #d1fae5;
