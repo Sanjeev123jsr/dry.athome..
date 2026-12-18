@@ -47,23 +47,11 @@ jobs:
           rm -rf android/app/src/main/res/icon
           find android/app/src/main/res -type f \( -iname ".jpg" -o -iname ".jpeg" \) -delete
 
-          # Ensure adaptive launcher background exists if referenced by mipmap-anydpi-v26
           if grep -rn "ic_launcher_background" android/app/src/main/res/ >/dev/null 2>&1; then
             if [ ! -f "android/app/src/main/res/values/ic_launcher_background.xml" ] && \
                ! ls android/app/src/main/res/drawable*/ic_launcher_background.* android/app/src/main/res/mipmap*/ic_launcher_background.* >/dev/null 2>&1; then
               mkdir -p android/app/src/main/res/values
-              # Ensure adaptive launcher background exists if referenced by mipmap-anydpi-v26
-          if grep -rn "ic_launcher_background" android/app/src/main/res/ >/dev/null 2>&1; then
-            if [ ! -f "android/app/src/main/res/values/ic_launcher_background.xml" ] && \
-               ! ls android/app/src/main/res/drawable*/ic_launcher_background.* android/app/src/main/res/mipmap*/ic_launcher_background.* >/dev/null 2>&1; then
-              mkdir -p android/app/src/main/res/values
-              python3 -c '
-from pathlib import Path
-p = Path("android/app/src/main/res/values/ic_launcher_background.xml")
-p.write_text("<resources>\n    <color name=\"ic_launcher_background\">#0F2942</color>\n</resources>\n", encoding="utf-8")
-'
-            fi
-          fi
+              printf '%s' 'PHJlc291cmNlcz4KICAgIDxjb2xvciBuYW1lPSJpY19sYXVuY2hlcl9iYWNrZ3JvdW5kIj4jMEYyOTQyPC9jb2xvcj4KPC9yZXNvdXJjZXM+Cg==' | base64 -d > android/app/src/main/res/values/ic_launcher_background.xml
             fi
           fi
 
