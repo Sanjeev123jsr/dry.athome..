@@ -4,346 +4,592 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link id="pwa-manifest" rel="manifest">
 <title>Dry at Home — Unified Customer, Rider GPS & POS App v5 (Jamshedpur)</title>
 <style>
   :root {
-    --primary: #059669;
-    --primary-dark: #064e3b;
-    --primary-soft: #d1fae5;
-    --accent: #ea580c;
+    --primary: #059669; --primary-dark: #064e3b; --primary-soft: #d1fae5; --accent: #ea580c;
     --bg: radial-gradient(circle at top left, #fff7ed 0%, #f1f5f9 48%, #ecfdf5 100%);
-    --card: rgba(255, 255, 255, 0.96);
-    --card-subtle: #fffbf5;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --danger: #e11d48;
-    --success: #059669;
-    --warn: #d97706;
-    --radius: 18px;
-    --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
-    --shadow-md: 0 14px 30px rgba(6, 78, 59, 0.11);
+    --card: #ffffff; --card-subtle: #fffbf5; --text: #1e293b; --muted: #64748b;
+    --border: #e2e8f0; --danger: #e11d48; --success: #059669; --warn: #d97706; --radius: 16px;
   }
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; min-width: 0; }
-  html, body { width: 100%; max-width: 100vw; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
-  body { background: var(--bg); background-attachment: scroll; color: var(--text); min-height: 100vh; line-height: 1.5; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", system-ui, -apple-system, sans-serif; min-width: 0; }
+  html, body { width: 100%; max-width: 100vw; overflow-x: hidden; background: var(--bg); color: var(--text); line-height: 1.45; }
 
   header {
-    background: linear-gradient(120deg, #064e3b 0%, #059669 52%, #ea580c 115%);
-    color: #fff;
-    padding: 14px 18px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 8px 24px rgba(6, 78, 59, 0.24);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-    position: relative;
-    width: 100%;
-    max-width: 100vw;
-    z-index: 20;
+    background: linear-gradient(120deg, #064e3b 0%, #059669 55%, #ea580c 120%);
+    color: #fff; padding: 14px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
   }
-  @media (min-width: 921px) {
-    header { position: sticky; top: 0; z-index: 50; padding: 15px 22px; }
-  }
-  .brand { display: flex; align-items: center; gap: 12px; flex: 1 1 240px; }
+  .brand { display: flex; align-items: center; gap: 10px; flex: 1 1 240px; }
   #brand-logo-wrap {
-    width: 46px; height: 46px; border-radius: 13px;
-    background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.28);
-    display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-size: 1.55rem;
+    width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.22);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.35rem;
   }
-  #brand-logo-wrap svg, #brand-logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
-  .brand h1 { font-size: 1.18rem; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .brand p { font-size: 0.78rem; opacity: 0.94; margin-top: 2px; overflow-wrap: anywhere; }
-
-  .net-pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
-    font-size: 0.7rem; font-weight: 700; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.25);
-  }
+  .brand h1 { font-size: 1.12rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand p { font-size: 0.76rem; opacity: 0.95; }
+  .net-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; background: rgba(255,255,255,0.2); }
   .net-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
   .net-pill.offline .net-dot { background: #fbbf24; }
 
-  .nav-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  button {
-    cursor: pointer; border: none; border-radius: 9px; padding: 8px 14px; font-weight: 600; font-size: 0.85rem;
-    transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-  }
-  button:active { transform: scale(0.98); }
-  .btn-tab { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); }
-  .btn-tab.active { background: #fff; color: var(--primary-dark); border-color: #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14); }
+  .container { max-width: 1240px; margin: 12px auto 84px; padding: 0 12px; width: 100%; }
+  .grid-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--card); border-radius: var(--radius); padding: 14px; border: 1px solid var(--border); margin-bottom: 12px; width: 100%; overflow: hidden; }
+  .card h2, .card h3 { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 1rem; }
+
+  .row { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; align-items: center; }
+  .row > input, .row > select, .row > textarea { flex: 1 1 170px; width: auto; min-width: 0; margin: 0; }
+  .row > button { flex: 0 0 auto; white-space: nowrap; }
+  .track-row { display: flex; gap: 8px; width: 100%; align-items: center; }
+  .track-row input { flex: 1 1 auto; min-width: 0; margin: 0; }
+  .track-row button { flex: 0 0 auto; white-space: nowrap; }
+
+  input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.86rem; background: #fff; color: var(--text); margin-bottom: 8px; }
+  button { cursor: pointer; border: none; border-radius: 10px; padding: 9px 13px; font-weight: 700; font-size: 0.84rem; }
   .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-dark); }
-  .btn-accent { background: var(--accent); color: #fff; }
-  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
   .btn-danger { background: var(--danger); color: #fff; }
-  .btn-success { background: var(--success); color: #fff; }
-  .btn-warn { background: var(--warn); color: #fff; }
-  .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 7px; white-space: nowrap; }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+  .btn-tab { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+  .btn-tab.active { background: #fff; color: var(--primary-dark); }
 
-  .container { max-width: 1280px; margin: 14px auto 32px; padding: 0 12px; width: 100%; overflow-x: hidden; }
-  .grid-2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: start; }
-  @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
-
-  .card {
-    background: var(--card); border-radius: var(--radius); padding: 14px 15px;
-    border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 14px; width: 100%; overflow: hidden;
-  }
-  .card h2, .card h3, .card h4 { margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .card h2 { font-size: 1.05rem; }
-  .card h3 { font-size: 0.98rem; }
-
-  .garment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 12px; }
-  .g-card {
-    background: linear-gradient(160deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--border);
-    border-radius: 14px; padding: 12px 10px; text-align: center; user-select: none;
-  }
-  .g-card.has-qty { border-color: var(--primary); background: linear-gradient(160deg, #f0fdfa 0%, #ffffff 100%); }
-  .g-icon {
-    width: 46px; height: 46px; margin: 0 auto 8px; border-radius: 12px;
-    background: linear-gradient(135deg, var(--primary-soft), #e0f2fe); display: flex; align-items: center; justify-content: center; font-size: 1.45rem;
-  }
-  .g-name { font-weight: 700; font-size: 0.83rem; margin-bottom: 3px; min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
-  .g-price { color: var(--primary-dark); font-weight: 800; font-size: 0.92rem; margin-bottom: 8px; }
-  .qty-bar { display: flex; justify-content: center; align-items: center; gap: 9px; }
-  .qty-btn { width: 27px; height: 27px; padding: 0; border-radius: 7px; background: var(--primary); color: #fff; font-weight: 700; }
-
-  input, select, textarea {
-    width: 100%; padding: 8px 11px; border: 1px solid var(--border); border-radius: 9px;
-    font-size: 0.86rem; margin-bottom: 8px; background: #fff; color: var(--text);
-  }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .row > * { flex: 1 1 140px; min-width: 0; }
-  .row > button { flex: 0 1 auto; white-space: nowrap; }
-
-  .summary-line { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 4px 0; gap: 8px; }
-  .summary-total { font-size: 1.1rem; font-weight: 800; color: var(--primary-dark); border-top: 2px dashed var(--border); padding-top: 8px; margin-top: 6px; }
-  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: #e0f2fe; color: #0369a1; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #e0f2fe; color: #0369a1; }
   .badge-ok { background: #dcfce7; color: #15803d; }
-  .badge-warn { background: #fef3c7; color: #b45309; }
-  .badge-danger { background: #fee2e2; color: #b91c1c; }
   .hidden { display: none !important; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-  th, td { border-bottom: 1px solid var(--border); padding: 8px 7px; text-align: left; vertical-align: top; }
-  th { background: var(--card-subtle); font-weight: 700; color: #334155; }
-
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
-  .kpi { background: var(--card-subtle); border: 1px solid var(--border); border-radius: 11px; padding: 11px 12px; }
-  .kpi span { font-size: 0.75rem; color: var(--muted); display: block; }
-  .kpi strong { font-size: 1.15rem; color: var(--primary-dark); margin-top: 2px; display: block; }
-
-  .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-  .sub-tab { background: #f1f5f9; color: var(--text); }
-  .sub-tab.active { background: var(--primary); color: #fff; }
-
-  .rate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: 10px 0; }
-  .rate-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid var(--border); padding: 7px 10px; border-radius: 9px; font-size: 0.82rem; }
-  .rate-item input { width: 80px; margin: 0; padding: 5px 8px; text-align: right; font-weight: 700; }
-
-  .map-wrapper { position: relative; width: 100%; height: 290px; border-radius: 12px; overflow: hidden; border: 2px solid var(--primary); background: #e2e8f0; margin-top: 10px; }
-  .map-wrapper iframe { width: 100%; height: 100%; border: 0; }
-  .otp-pill { display: inline-block; background: #fef9c3; color: #854d0e; border: 1px dashed #eab308; padding: 2px 7px; border-radius: 6px; font-family: monospace; font-weight: 800; font-size: 0.75rem; }
-
-  .toast-wrap { position: fixed; bottom: 18px; right: 18px; z-index: 120; display: flex; flex-direction: column; gap: 8px; max-width: 340px; }
-  .toast { background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; border-left: 4px solid var(--primary); }
-  .toast.warn { border-left-color: var(--warn); }
-  .toast.error { border-left-color: var(--danger); }
-
-  .quote-strip {
-    background: linear-gradient(120deg, #fff7ed 0%, #ecfdf5 100%); border: 1px solid #fed7aa; border-left: 5px solid var(--accent);
-    border-radius: 16px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-  }
-  .quote-text { font-size: 0.86rem; font-weight: 700; color: var(--text); font-style: italic; }
-  .quote-author { font-size: 0.74rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
-
-  .fk-cat-chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; max-width: 100%; }
+  .quote-strip { background: #fff7ed; border: 1px solid #fed7aa; border-left: 4px solid var(--accent); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .fk-cat-chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
   .fk-cat-chips::-webkit-scrollbar { display: none; }
-  .fk-cat-chip { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; flex: 0 0 auto; }
+  .fk-cat-chip { flex: 0 0 auto; white-space: nowrap; background: #f1f5f9; color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
   .fk-cat-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-  .fk-bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); z-index: 60; padding: 6px 8px; justify-content: space-around; }
-  .fk-bnav-btn { background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 10px; font-size: 0.68rem; font-weight: 700; border-radius: 8px; position: relative; }
-  .fk-bnav-btn.active { color: var(--primary-dark); background: #f0fdfa; }
-  .fk-bnav-badge { position: absolute; top: 0; right: 4px; background: var(--danger); color: #fff; font-size: 0.62rem; min-width: 16px; height: 16px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
-  .rider-order-card { border: 1px solid var(--border); background: var(--card-subtle); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .garment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; }
+  .g-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; background: #f8fafc; }
+  .g-card.has-qty { border-color: var(--primary); background: #f0fdfa; }
+  .g-icon { font-size: 1.4rem; margin-bottom: 4px; }
+  .g-name { font-size: 0.8rem; font-weight: 700; min-height: 2.2em; display: flex; align-items: center; justify-content: center; }
+  .g-price { font-size: 0.88rem; font-weight: 800; color: var(--primary-dark); margin: 4px 0 6px; }
+  .qty-bar { display: flex; justify-content: center; align-items: center; gap: 8px; }
+  .qty-btn { width: 26px; height: 26px; padding: 0; border-radius: 7px; background: var(--primary); color: #fff; }
 
-  @media (max-width: 780px) {
-    body { padding-bottom: 74px; }
-    .fk-bottom-nav { display: flex; }
-    .toast-wrap { bottom: 76px; }
-  }
+  .summary-line { display: flex; justify-content: space-between; font-size: 0.86rem; padding: 4px 0; }
+  .summary-total { font-size: 1.04rem; font-weight: 800; color: var(--primary-dark); border-top: 2px dashed var(--border); padding-top: 8px; margin-top: 6px; }
+
+  .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .sub-tab { background: #f1f5f9; color: var(--text); }
+  .sub-tab.active { background: var(--primary); color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
+  .rate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
+  .rate-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 9px; padding: 6px 9px; font-size: 0.8rem; }
+  .rate-item input { width: 76px; margin: 0; padding: 4px 6px; text-align: right; }
+
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 6px; z-index: 60; }
+  .bnav-btn { background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; font-size: 0.7rem; padding: 4px 10px; position: relative; }
+  .bnav-btn.active { color: var(--primary-dark); background: #f0fdfa; }
+  .bnav-badge { position: absolute; top: 0; right: 4px; background: var(--danger); color: #fff; font-size: 0.62rem; border-radius: 999px; padding: 0 5px; }
+
+  .toast-wrap { position: fixed; bottom: 72px; right: 12px; z-index: 120; display: flex; flex-direction: column; gap: 6px; }
+  .toast { background: #0f172a; color: #fff; padding: 9px 12px; border-radius: 10px; font-size: 0.8rem; border-left: 4px solid var(--primary); }
 </style>
 </head>
 <body>
 
-<header class="no-print">
+<header>
   <div class="brand">
-    <div id="brand-logo-wrap"></div>
+    <div id="brand-logo-wrap">👔</div>
     <div>
       <h1>
         <span id="header-shop-name">Dry at Home v5</span>
-        <span id="net-status" class="net-pill"><span class="net-dot"></span><span id="net-status-text">Offline Ready</span></span>
+        <span id="net-status" class="net-pill"><span class="net-dot"></span><span id="net-status-text">Online</span></span>
       </h1>
       <p id="header-shop-sub">Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207</p>
     </div>
   </div>
-  <div class="nav-controls">
-    <button class="btn-outline btn-sm hidden" id="btn-install-app" data-action="installPWA">📲 Install App</button>
-    <button class="btn-tab active" data-action="mainTab" data-tab="customer" id="nav-customer">🛍 Customer & Live Track</button>
-    <button class="btn-tab hidden" data-action="mainTab" data-tab="pos" id="nav-pos">🔐 POS Counter</button>
+  <div class="row" style="width:auto;">
+    <button class="btn-tab active" data-action="tab" data-tab="customer">🛍 Customer</button>
+    <button class="btn-tab hidden" id="nav-pos" data-action="tab" data-tab="pos">🔐 POS</button>
   </div>
 </header>
 
-<div class="container">
-  <section id="section-customer">
+<main class="container">
+  <section id="sec-customer">
     <div class="quote-strip">
-      <div style="flex:1;min-width:220px;">
-        <div class="quote-text" id="active-quote-text">“Freshly pressed clothes carry quiet confidence wherever you go.”</div>
-        <div class="quote-author" id="active-quote-author">— Dry at Home • Jamshedpur</div>
+      <div>
+        <div id="quote-text" style="font-size:0.84rem;font-weight:700;font-style:italic;">“Freshly pressed clothes carry quiet confidence wherever you go.”</div>
+        <div id="quote-author" style="font-size:0.72rem;color:var(--muted);">— Dry at Home • Jamshedpur</div>
       </div>
-      <div style="display:flex;gap:6px;">
-        <button type="button" class="btn-outline btn-sm" data-action="prevQuote">‹</button>
-        <button type="button" class="btn-outline btn-sm" data-action="nextQuote">›</button>
+      <div style="display:flex;gap:4px;flex-shrink:0;">
+        <button class="btn-outline btn-sm" data-action="prevQuote">‹</button>
+        <button class="btn-outline btn-sm" data-action="nextQuote">›</button>
       </div>
     </div>
 
     <div class="card">
-      <h2>
-        <span>📡 Live Order & Rider Tracking</span>
-        <span class="badge badge-ok" id="cloud-sync-badge">● CLOUD POLLING</span>
-      </h2>
-      <div class="row">
-        <input type="text" id="track-input" placeholder="Enter Order ID (e.g. DAH-1001) or Mobile Number" style="margin:0;">
-        <button class="btn-primary" data-action="trackOrder" style="flex:0.35;">Track Order</button>
+      <h2><span>📡 Live Order & Rider Tracking</span><span class="badge badge-ok">● CLOUD SYNC</span></h2>
+      <div class="track-row">
+        <input type="text" id="track-input" placeholder="Order ID (DAH-1001) or Phone">
+        <button class="btn-primary" data-action="trackOrder">Track</button>
       </div>
-      <div id="track-output"></div>
+      <div id="track-output" style="margin-top:8px;font-size:0.84rem;"></div>
     </div>
 
     <div class="grid-2">
-      <div>
-        <div class="card">
-          <h2>
-            <span>👔 24-Garment Dry Clean Catalog</span>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <input type="search" id="catalog-search" placeholder="Search garment..." style="margin:0;padding:5px 9px;width:155px;font-size:0.8rem;">
-              <button class="btn-outline btn-sm" data-action="toggleLang">हिंदी / Hinglish</button>
-            </div>
-          </h2>
-          <div class="fk-cat-chips" id="fk-cat-chips">
-            <button class="fk-cat-chip active" data-action="fkCat" data-cat="all">All (24)</button>
-            <button class="fk-cat-chip" data-action="fkCat" data-cat="daily">Daily & Formal</button>
-            <button class="fk-cat-chip" data-action="fkCat" data-cat="ethnic">Ethnic & Bridal</button>
-            <button class="fk-cat-chip" data-action="fkCat" data-cat="winter">Winter & Home</button>
-            <button class="fk-cat-chip" data-action="fkCat" data-cat="extras">Footwear & Bags</button>
-          </div>
-          <div class="garment-grid" id="garment-grid"></div>
+      <div class="card">
+        <h2><span>👔 24-Garment Dry Clean Catalog</span></h2>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="search" id="catalog-search" placeholder="Search garment...">
+          <button class="btn-outline btn-sm" data-action="toggleLang">हिंदी / Hinglish</button>
         </div>
+        <div class="fk-cat-chips">
+          <button class="fk-cat-chip active" data-action="cat" data-cat="all">All (24)</button>
+          <button class="fk-cat-chip" data-action="cat" data-cat="daily">Daily & Formal</button>
+          <button class="fk-cat-chip" data-action="cat" data-cat="ethnic">Ethnic & Bridal</button>
+          <button class="fk-cat-chip" data-action="cat" data-cat="winter">Winter & Home</button>
+          <button class="fk-cat-chip" data-action="cat" data-cat="extras">Footwear & Bags</button>
+        </div>
+        <div class="garment-grid" id="garment-grid"></div>
       </div>
 
-      <div>
-        <div class="card">
-          <h2>
-            <span>🧺 Pickup Basket</span>
-            <button class="btn-outline btn-sm" data-action="clearBasket">Clear</button>
-          </h2>
-          <div id="basket-list"></div>
-          <div class="row" style="margin-top:8px;">
-            <select id="service-speed" style="margin:0;">
-              <option value="standard">Standard (48–72 Hrs)</option>
-              <option value="express">Express 24-Hr (+25%)</option>
-            </select>
-            <select id="gst-mode" style="margin:0;">
-              <option value="none">No GST</option>
-              <option value="gst5">5% GST</option>
-            </select>
-          </div>
-          <div id="bill-box" style="margin-top:8px;"></div>
-          <input type="tel" id="cust-phone" placeholder="Mobile Number (10 digits) *" style="margin-top:10px;">
+      <div class="card" id="basket-card">
+        <h2><span>🧺 Pickup Basket</span><button class="btn-outline btn-sm" data-action="clearBasket">Clear</button></h2>
+        <div id="basket-list"></div>
+        <div class="row" style="margin:8px 0;">
+          <select id="service-speed">
+            <option value="standard">Standard (48–72h)</option>
+            <option value="express">Express 24h (+25%)</option>
+          </select>
+          <select id="gst-mode">
+            <option value="none">No GST</option>
+            <option value="gst5">5% GST</option>
+          </select>
+        </div>
+        <div id="bill-box"></div>
+        <div style="margin-top:10px;">
+          <input type="tel" id="cust-phone" placeholder="Mobile Number (10 digits) *">
           <input type="text" id="cust-name" placeholder="Customer Name *">
-          <div class="row">
-            <select id="cust-locality" style="margin:0;">
-              <option value="Kadma">Kadma</option>
-              <option value="Shastrinagar">Shastrinagar</option>
-              <option value="Bistupur">Bistupur</option>
-              <option value="Sonari">Sonari</option>
-              <option value="Sakchi">Sakchi</option>
-              <option value="Mango">Mango</option>
-              <option value="Adityapur">Adityapur</option>
+          <div class="row" style="margin-bottom:8px;">
+            <select id="cust-locality">
+              <option>Kadma</option><option>Shastrinagar</option><option>Bistupur</option>
+              <option>Sonari</option><option>Sakchi</option><option>Mango</option><option>Adityapur</option>
             </select>
-            <select id="cust-slot" style="margin:0;">
-              <option value="Morning (9 AM - 12 PM)">Morning (9 AM – 12 PM)</option>
-              <option value="Afternoon (12 PM - 4 PM)">Afternoon (12 PM – 4 PM)</option>
-              <option value="Evening (4 PM - 8 PM)">Evening (4 PM – 8 PM)</option>
+            <select id="cust-slot">
+              <option>Morning (9 AM - 12 PM)</option><option>Afternoon (12 PM - 4 PM)</option><option>Evening (4 PM - 8 PM)</option>
             </select>
           </div>
-          <input type="text" id="cust-address" placeholder="House / Flat / Landmark Address" style="margin-top:8px;">
-          <div class="row" style="margin-top:6px;">
-            <button class="btn-primary" data-action="confirmPickup">✅ Confirm Pickup</button>
-          </div>
+          <input type="text" id="cust-address" placeholder="House / Flat / Landmark Address">
+          <button class="btn-primary" style="width:100%;" data-action="confirmPickup">✅ Confirm Pickup</button>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="section-rider-only" class="hidden">
-    <div id="rider-login-card" class="card" style="max-width:460px;margin:16px auto;">
-      <div style="text-align:center;margin-bottom:10px;">
-        <div style="font-size:2rem;">🛵</div>
-        <h3 style="justify-content:center;margin-bottom:4px;">Rider Mobile OTP Login</h3>
-        <p style="font-size:0.82rem;color:var(--muted);">Sirf registered rider apne <strong>10-digit Mobile Number</strong> par <strong>OTP</strong> receive karke duty dashboard khol sakte hain.</p>
+  <section id="sec-rider" class="hidden">
+    <div id="rider-login-card" class="card" style="max-width:440px;margin:12px auto;">
+      <h3>🛵 Rider Mobile OTP Login</h3>
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Registered rider apne 10-digit mobile number par OTP verify karke duty orders dekh sakte hain.</p>
+      <input type="tel" id="rider-mobile" maxlength="14" placeholder="e.g. 9835011111">
+      <button class="btn-primary" style="width:100%;" data-action="sendRiderOtp">📲 Send Login OTP</button>
+      <div id="rider-otp-box" class="hidden" style="margin-top:10px;">
+        <div id="rider-otp-msg" style="font-size:0.8rem;font-weight:700;color:var(--primary-dark);margin-bottom:6px;"></div>
+        <input type="tel" id="rider-otp-input" maxlength="6" placeholder="Enter 4-digit OTP" style="text-align:center;">
+        <button class="btn-primary" style="width:100%;" data-action="verifyRiderOtp">🔓 Verify OTP</button>
       </div>
-      <input type="tel" id="rider-quick-mobile" maxlength="14" placeholder="e.g. 9835011111">
-      <button type="button" class="btn-primary" data-action="sendRiderLoginOtp" style="width:100%;">📲 Send Login OTP</button>
-      <div id="rider-otp-step-box" class="hidden" style="padding:10px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:11px;margin-top:10px;">
-        <div id="rider-otp-sent-msg" style="font-size:0.79rem;font-weight:700;color:#115e59;margin-bottom:6px;"></div>
-        <input type="tel" id="rider-login-otp-input" maxlength="6" placeholder="Enter 4-digit OTP" style="text-align:center;font-weight:800;">
-        <button type="button" class="btn-primary" data-action="verifyRiderLoginOtp" style="width:100%;">🔓 Verify OTP & Open Duty</button>
-      </div>
-      <button type="button" class="btn-outline" data-action="lockRiderView" style="width:100%;margin-top:8px;">← Back to Customer View</button>
     </div>
-
-    <div id="rider-duty-dashboard" class="hidden">
-      <div class="card">
-        <h2>
-          <span>🛵 <span id="rider-logged-title">Rider Duty View</span></span>
-          <button class="btn-outline btn-sm" data-action="riderLogout">Logout</button>
-        </h2>
-        <div id="rider-logged-meta" style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;"></div>
-        <div id="rider-assigned-orders-list"></div>
-      </div>
+    <div id="rider-duty" class="card hidden">
+      <h2><span>🛵 <span id="rider-title">Rider Duty</span></span><button class="btn-outline btn-sm" data-action="riderLogout">Logout</button></h2>
+      <div id="rider-orders"></div>
     </div>
   </section>
 
-  <section id="section-pos" class="hidden">
-    <div id="pos-gate" class="card" style="max-width:440px;margin:24px auto;text-align:center;">
+  <section id="sec-pos" class="hidden">
+    <div id="pos-gate" class="card" style="max-width:420px;margin:16px auto;text-align:center;">
       <h3>🔐 POS Counter Access</h3>
-      <input type="password" id="pos-pin-input" placeholder="Enter PIN" style="text-align:center;">
-      <button class="btn-primary" data-action="unlockPOS" style="width:100%;">Unlock POS</button>
+      <input type="password" id="pos-pin" placeholder="Enter PIN" style="text-align:center;">
+      <button class="btn-primary" style="width:100%;" data-action="unlockPOS">Unlock POS</button>
     </div>
-
-    <div id="pos-dashboard" class="hidden">
-      <div class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-          <div>Logged in as: <strong id="pos-role-label">STAFF</strong></div>
-          <button class="btn-danger btn-sm" data-action="lockPOS">🔒 Lock POS</button>
+    <div id="pos-dash" class="card hidden">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <strong>Role: <span id="pos-role">STAFF</span></strong>
+        <button class="btn-danger btn-sm" data-action="lockPOS">Lock</button>
+      </div>
+      <div class="sub-tabs">
+        <button class="sub-tab active" data-action="sub" data-sub="orders">📋 Orders</button>
+        <button class="sub-tab" data-action="sub" data-sub="quotes">💬 Quotes</button>
+        <button class="sub-tab hidden" id="sub-settings-btn" data-action="sub" data-sub="settings">⚙ Sync, Rates & Riders</button>
+      </div>
+      <div id="pos-sub-orders" style="overflow-x:auto;">
+        <table><thead><tr><th>ID</th><th>Customer</th><th>₹</th><th>Stage</th><th>Rider</th><th></th></tr></thead><tbody id="pos-orders-tbody"></tbody></table>
+      </div>
+      <div id="pos-sub-quotes" class="hidden">
+        <div class="row" style="margin-bottom:8px;">
+          <input type="text" id="new-quote-text" placeholder="New quote...">
+          <input type="text" id="new-quote-author" placeholder="Tag / Author">
+          <button class="btn-primary" data-action="addQuote">+ Add</button>
         </div>
-        <div class="kpi-grid" id="pos-kpis"></div>
-
-        <div class="sub-tabs">
-          <button class="sub-tab active" data-action="posSubTab" data-sub="orders" id="subbtn-orders">📋 Orders</button>
-          <button class="sub-tab" data-action="posSubTab" data-sub="quotes" id="subbtn-quotes">💬 Quotes</button>
-          <button class="sub-tab hidden" data-action="posSubTab" data-sub="settings" id="subbtn-settings">⚙ Sync, Rates & Riders</button>
+        <div id="pos-quotes-list"></div>
+      </div>
+      <div id="pos-sub-settings" class="hidden">
+        <div class="row" style="margin-bottom:10px;">
+          <input type="url" id="cfg-fb-url" placeholder="https://your-project-default-rtdb.firebaseio.com">
+          <button class="btn-primary" data-action="saveFb">Save & Sync</button>
         </div>
+        <div id="fb-status" style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">Polling every 20s</div>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="text" id="r-name" placeholder="Rider Name">
+          <input type="tel" id="r-phone" placeholder="Mobile">
+          <input type="text" id="r-veh" placeholder="Vehicle">
+          <button class="btn-primary" data-action="addRider">+ Rider</button>
+        </div>
+        <div id="pos-riders-list" style="margin-bottom:12px;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>24-Garment Rates</strong>
+          <button class="btn-primary btn-sm" data-action="saveRates">Save & Sync Rates</button>
+        </div>
+        <div class="rate-grid" id="rate-grid"></div>
+      </div>
+    </div>
+  </section>
+</main>
 
-        <div id="pos-sub-orders">
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Stage</th><th>Rider</th><th>Action</th></tr>
-              </thead>
-              <tbody id="pos-orders-tbody"></tbody>
- 
+<nav class="bottom-nav">
+  <button class="bnav-btn active" data-action="tab" data-tab="customer"><span>🏠</span><span>Home</span></button>
+  <button class="bnav-btn" data-action="jumpBasket"><span>🧺</span><span>Basket</span><span class="bnav-badge hidden" id="basket-badge">0</span></button>
+  <button class="bnav-btn" data-action="tab" data-tab="rider"><span>🛵</span><span>Rider</span></button>
+  <button class="bnav-btn hidden" id="bnav-pos" data-action="tab" data-tab="pos"><span>🔐</span><span>POS</span></button>
+</nav>
+<div class="toast-wrap" id="toasts"></div>
+<footer style="text-align:center;padding:8px 16px 76px;font-size:0.75rem;color:var(--muted);">
+  <span id="secret-pos" style="cursor:pointer;">Dry at Home • Jamshedpur</span>
+</footer>
+
+<script>
+(() => {
+  const DEFAULT_GARMENTS = [
+    { id:1, en:"Shirt / T-Shirt", hi:"शर्ट / टी-शर्ट", price:60, icon:"👕" },
+    { id:2, en:"Trousers / Jeans", hi:"पैंट / जींस", price:70, icon:"👖" },
+    { id:3, en:"2-Piece Suit", hi:"2-पीस सूट", price:240, icon:"🤵" },
+    { id:4, en:"3-Piece Suit", hi:"3-पीस सूट", price:300, icon:"🕴️" },
+    { id:5, en:"Blazer / Coat", hi:"ब्लेज़र / कोट", price:180, icon:"🧥" },
+    { id:6, en:"Silk Saree", hi:"सिल्क साड़ी", price:160, icon:"🥻" },
+    { id:7, en:"Cotton / Fancy Saree", hi:"कॉटन साड़ी", price:120, icon:"👘" },
+    { id:8, en:"Lehenga (Heavy)", hi:"लहंगा", price:350, icon:"👗" },
+    { id:9, en:"Kurta Pajama Set", hi:"कुर्ता सेट", price:130, icon:"🕌" },
+    { id:10, en:"Salwar Kameez", hi:"सलवार कमीज़", price:120, icon:"👚" },
+    { id:11, en:"Sherwani", hi:"शेरवानी", price:280, icon:"👑" },
+    { id:12, en:"Winter Jacket", hi:"जैकेट", price:190, icon:"🧤" },
+    { id:13, en:"Sweater / Cardigan", hi:"स्वेटर", price:110, icon:"🧶" },
+    { id:14, en:"Shawl / Stole", hi:"शॉल", price:100, icon:"🧣" },
+    { id:15, en:"Single Blanket", hi:"सिंगल कंबल", price:200, icon:"🛏️" },
+    { id:16, en:"Double Blanket", hi:"डबल कंबल", price:300, icon:"🛌" },
+    { id:17, en:"Quilt / Razai", hi:"रजाई", price:320, icon:"🛋️" },
+    { id:18, en:"Bedsheet Set", hi:"बेडशीट", price:120, icon:"🪟" },
+    { id:19, en:"Curtain", hi:"पर्दा", price:110, icon:"🚪" },
+    { id:20, en:"Sofa Cover", hi:"सोफा कवर", price:90, icon:"🪑" },
+    { id:21, en:"Shoes / Sneakers", hi:"जूते", price:150, icon:"👟" },
+    { id:22, en:"Handbag / Bag", hi:"बैग", price:140, icon:"🎒" },
+    { id:23, en:"Soft Toy", hi:"सॉफ्ट टॉय", price:120, icon:"🧸" },
+    { id:24, en:"Tie / Scarf", hi:"टाई", price:40, icon:"👔" }
+  ];
+  const CATS = { daily:[1,2,3,4,5,24], ethnic:[6,7,8,9,10,11], winter:[12,13,14,15,16,17,18,19,20], extras:[21,22,23] };
+  const STAGES = ["Booked","Picked Up","Washing","Steam Press","Out for Delivery","Delivered"];
+  const $ = id => document.getElementById(id);
+  const load = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const save = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  let state = {
+    lang:"en", cat:"all", q:"", basket:[], role:null, loggedRider:null, quoteIdx:0, otp:null,
+    garments: load("dah_v7_garments", DEFAULT_GARMENTS),
+    riders: load("dah_v6_riders", ["Ravi Kumar | 9835011111 | JH05-DA-1101"]),
+    quotes: load("dah_v7_quotes", [{ text:"Freshly pressed clothes carry quiet confidence wherever you go.", author:"Dry at Home • Jamshedpur" }]),
+    orders: load("dah_v6_orders", []),
+    seq: load("dah_v6_seq", 1000),
+    pins: { staff:"1111", owner:"1234" }
+  };
+
+  function toast(msg) {
+    const el = document.createElement("div"); el.className="toast"; el.textContent=msg;
+    $("toasts").appendChild(el); setTimeout(()=>el.remove(),2400);
+  }
+  function dbUrl() {
+    const u = (localStorage.getItem("dah_fb_url") || "https://dry-at-home-default-rtdb.firebaseio.com").trim().replace(/\/+$/,"");
+    return /^https?:\/\//i.test(u) ? u : "";
+  }
+  async function pushConfig() {
+    if (!navigator.onLine || !dbUrl()) return;
+    try { await fetch(`${dbUrl()}/config.json`, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ garments:state.garments, riders:state.riders, quotes:state.quotes }) }); } catch {}
+  }
+  async function pullAll() {
+    if (!navigator.onLine || !dbUrl()) return;
+    try {
+      cons      const [cRes, oRes] = await Promise.all([
+        fetch(`${dbUrl()}/config.json`, { cache: "no-store" }),
+        fetch(`${dbUrl()}/orders.json`, { cache: "no-store" })
+      ]);
+      if (cRes.ok) {
+        const c = await cRes.json();
+        if (c) {
+          if (Array.isArray(c.garments) && c.garments.length) {
+            state.garments = c.garments;
+            save("dah_v7_garments", state.garments);
+          }
+          if (Array.isArray(c.riders)) {
+            state.riders = c.riders;
+            save("dah_v6_riders", state.riders);
+          }
+          if (Array.isArray(c.quotes) && c.quotes.length) {
+            state.quotes = c.quotes;
+            save("dah_v7_quotes", state.quotes);
+          }
+        }
+      }
+      if (oRes.ok) {
+        const o = await oRes.json();
+        if (o && typeof o === "object") {
+          state.orders = Object.entries(o).map(([k, v]) => ({ ...v, id: v.id || k }));
+          save("dah_v6_orders", state.orders);
+        }
+      }
+      renderCatalog();
+      renderBasket();
+      renderQuotes();
+      if (state.role) renderPOS();
+      if ($("fb-status")) $("fb-status").textContent = "Synced: " + new Date().toLocaleTimeString("en-IN");
+    } catch {}
+  }
+
+  function renderQuotes() {
+    const q = state.quotes[state.quoteIdx % state.quotes.length] || state.quotes[0];
+    $("quote-text").textContent = `“${q.text}”`;
+    $("quote-author").textContent = `— ${q.author || "Dry at Home"}`;
+    $("pos-quotes-list").innerHTML = state.quotes.map((x, i) =>
+      `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:0.8rem;"><span>${x.text}</span><button class="btn-danger btn-sm" data-action="delQuote" data-idx="${i}">✕</button></div>`
+    ).join("");
+  }
+
+  function renderCatalog() {
+    const ids = state.cat !== "all" ? CATS[state.cat] : null;
+    const list = (ids ? state.garments.filter(g => ids.includes(g.id)) : state.garments)
+      .filter(g => !state.q || g.en.toLowerCase().includes(state.q) || g.hi.toLowerCase().includes(state.q));
+    $("garment-grid").innerHTML = list.map(g => {
+      const qty = (state.basket.find(b => b.id === g.id) || {}).qty || 0;
+      return `<div class="g-card ${qty ? "has-qty" : ""}"><div class="g-icon">${g.icon}</div><div class="g-name">${state.lang === "hi" ? g.hi : g.en}</div><div class="g-price">₹${g.price}</div><div class="qty-bar"><button class="qty-btn" data-action="dec" data-id="${g.id}">−</button><strong>${qty}</strong><button class="qty-btn" data-action="inc" data-id="${g.id}">+</button></div></div>`;
+    }).join("");
+    const cnt = state.basket.reduce((s, i) => s + i.qty, 0);
+    $("basket-badge").textContent = cnt;
+    $("basket-badge").classList.toggle("hidden", !cnt);
+  }
+
+  function renderBasket() {
+    const sub = state.basket.reduce((s, i) => s + i.price * i.qty, 0);
+    const exp = $("service-speed").value === "express" ? Math.round(sub * 0.25) : 0;
+    const gst = $("gst-mode").value === "gst5" ? Math.round((sub + exp) * 0.05) : 0;
+    $("basket-list").innerHTML = state.basket.length
+      ? state.basket.map(i => `<div class="summary-line"><span>${i.name} × ${i.qty}</span><strong>₹${i.price * i.qty}</strong></div>`).join("")
+      : `<div style="color:var(--muted);font-size:0.82rem;">Tap garments to add.</div>`;
+    $("bill-box").innerHTML = `<div class="summary-line summary-total"><span>Total</span><span>₹${sub + exp + gst}</span></div>`;
+  }
+
+  function renderPOS() {
+    const owner = state.role === "owner";
+    $("pos-role").textContent = state.role.toUpperCase();
+    $("sub-settings-btn").classList.toggle("hidden", !owner);
+    $("pos-orders-tbody").innerHTML = state.orders.map((o, i) =>
+      `<tr><td>${o.id}</td><td>${o.name}<br><small>${o.phone}</small></td><td>₹${o.total}</td><td><select data-stage="${i}" style="margin:0;padding:4px;">${STAGES.map((s, si) => `<option value="${si}" ${o.stage === si ? "selected" : ""}>${s}</option>`).join("")}</select></td><td><select data-rider="${i}" style="margin:0;padding:4px;"><option>Unassigned</option>${state.riders.map(r => `<option ${o.rider === r ? "selected" : ""}>${r}</option>`).join("")}</select></td><td><button class="btn-danger btn-sm" data-action="delOrder" data-idx="${i}">✕</button></td></tr>`
+    ).join("");
+    $("cfg-fb-url").value = dbUrl();
+    $("pos-riders-list").innerHTML = state.riders.map((r, i) =>
+      `<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.8rem;"><span>${r}</span><button class="btn-danger btn-sm" data-action="delRider" data-idx="${i}">✕</button></div>`
+    ).join("");
+    $("rate-grid").innerHTML = state.garments.map(g =>
+      `<div class="rate-item"><span>${g.icon} ${g.en}</span><input type="number" class="r-inp" data-id="${g.id}" value="${g.price}"></div>`
+    ).join("");
+    renderQuotes();
+  }
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-action]");
+    if (!b) return;
+    const a = b.dataset.action;
+    if (a === "tab") {
+      const t = b.dataset.tab;
+      ["customer", "rider", "pos"].forEach(s => $("sec-" + s).classList.toggle("hidden", s !== t));
+      document.querySelectorAll(".bnav-btn").forEach((n, i) => n.classList.toggle("active", (i === 0 && t === "customer") || (i === 2 && t === "rider") || (i === 3 && t === "pos")));
+    } else if (a === "jumpBasket") {
+      ["customer", "rider", "pos"].forEach(s => $("sec-" + s).classList.toggle("hidden", s !== "customer"));
+      $("basket-card").scrollIntoView({ behavior: "smooth" });
+    } else if (a === "cat") {
+      state.cat = b.dataset.cat;
+      document.querySelectorAll(".fk-cat-chip").forEach(c => c.classList.toggle("active", c.dataset.cat === state.cat));
+      renderCatalog();
+    } else if (a === "toggleLang") {
+      state.lang = state.lang === "en" ? "hi" : "en";
+      renderCatalog();
+    } else if (a === "inc" || a === "dec") {
+      const id = Number(b.dataset.id), g = state.garments.find(x => x.id === id), idx = state.basket.findIndex(x => x.id === id);
+      if (a === "inc") idx > -1 ? state.basket[idx].qty++ : state.basket.push({ id: g.id, name: g.en, price: g.price, qty: 1 });
+      else if (idx > -1) { state.basket[idx].qty--; if (state.basket[idx].qty <= 0) state.basket.splice(idx, 1); }
+      renderCatalog();
+      renderBasket();
+    } else if (a === "clearBasket") {
+      state.basket = [];
+      renderCatalog();
+      renderBasket();
+    } else if (a === "confirmPickup") {
+      const name = $("cust-name").value.trim(), phone = $("cust-phone").value.trim();
+      if (!state.basket.length || !name || !phone) return toast("Basket, Name aur Phone bharein.");
+      const sub = state.basket.reduce((s, i) => s + i.price * i.qty, 0);
+      const exp = $("service-speed").value === "express" ? Math.round(sub * 0.25) : 0;
+      const gst = $("gst-mode").value === "gst5" ? Math.round((sub + exp) * 0.05) : 0;
+      state.seq += 1;
+      save("dah_v6_seq", state.seq);
+      const ord = { id: "DAH-" + state.seq, name, phone, locality: $("cust-locality").value, slot: $("cust-slot").value, address: $("cust-address").value.trim(), total: sub + exp + gst, stage: 0, rider: "Unassigned" };
+      state.orders.unshift(ord);
+      save("dah_v6_orders", state.orders);
+      if (navigator.onLine && dbUrl()) fetch(`${dbUrl()}/orders/${encodeURIComponent(ord.id)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ord) }).catch(() => {});
+      state.basket = [];
+      renderCatalog();
+      renderBasket();
+      toast(`Booked ${ord.id}`);
+    } else if (a === "trackOrder") {
+      const q = $("track-input").value.trim().toLowerCase();
+      const o = state.orders.find(x => x.id.toLowerCase() === q || String(x.phone).includes(q));
+      $("track-output").innerHTML = o ? `<strong>${o.id}</strong> — ${o.name} • <b>${STAGES[o.stage] || "Booked"}</b> • Rider: ${o.rider} • ₹${o.total}` : `<span style="color:var(--muted);">Order not found.</span>`;
+    } else if (a === "prevQuote") {
+      state.quoteIdx = Math.max(0, state.quoteIdx - 1);
+      renderQuotes();
+    } else if (a === "nextQuote") {
+      state.quoteIdx += 1;
+      renderQuotes();
+    } else if (a === "sendRiderOtp") {
+      const mob = $("rider-mobile").value.replace(/\D+/g, "").slice(-10);
+      if (mob.length < 10) return toast("10-digit mobile dalein.");
+      state.otp = { mob, code: String(Math.floor(1000 + Math.random() * 9000)) };
+      $("rider-otp-box").classList.remove("hidden");
+      $("rider-otp-msg").textContent = `OTP: ${state.otp.code}`;
+    } else if (a === "verifyRiderOtp") {
+      if (!state.otp || $("rider-otp-input").value.trim() !== state.otp.code) return toast("Galat OTP");
+      state.loggedRider = state.otp.mob;
+      state.otp = null;
+      $("rider-login-card").classList.add("hidden");
+      $("rider-duty").classList.remove("hidden");
+      $("rider-title").textContent = "Rider " + state.loggedRider;
+      const mine = state.orders.filter(o => String(o.rider).includes(state.loggedRider));
+      $("rider-orders").innerHTML = mine.length ? mine.map(o => `<div style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>${o.id}</strong> — ${o.name} (${o.locality}) • ${STAGES[o.stage]}</div>`).join("") : "No assigned orders.";
+    } else if (a === "riderLogout") {
+      state.loggedRider = null;
+      $("rider-duty").classList.add("hidden");
+      $("rider-login-card").classList.remove("hidden");
+    } else if (a === "unlockPOS") {
+      const p = $("pos-pin").value.trim();
+      if (p === state.pins.owner) state.role = "owner";
+      else if (p === state.pins.staff) state.role = "staff";
+      else return toast("Galat PIN");
+      $("pos-gate").classList.add("hidden");
+      $("pos-dash").classList.remove("hidden");
+      renderPOS();
+    } else if (a === "lockPOS") {
+      state.role = null;
+      $("pos-dash").classList.add("hidden");
+      $("pos-gate").classList.remove("hidden");
+    } else if (a === "sub") {
+      const s = b.dataset.sub;
+      ["orders", "quotes", "settings"].forEach(k => $("pos-sub-" + k).classList.toggle("hidden", k !== s));
+      document.querySelectorAll(".sub-tab").forEach(t => t.classList.toggle("active", t.dataset.sub === s));
+    } else if (a === "saveFb") {
+      localStorage.setItem("dah_fb_url", $("cfg-fb-url").value.trim());
+      pushConfig();
+      pullAll();
+      toast("Firebase saved & synced");
+    } else if (a === "addRider") {
+      const r = [$("r-name").value.trim(), $("r-phone").value.trim(), $("r-veh").value.trim()].filter(Boolean).join(" | ");
+      if (!r) return;
+      state.riders.push(r);
+      save("dah_v6_riders", state.riders);
+      pushConfig();
+      renderPOS();
+    } else if (a === "delRider") {
+      state.riders.splice(Number(b.dataset.idx), 1);
+      save("dah_v6_riders", state.riders);
+      pushConfig();
+      renderPOS();
+    } else if (a === "saveRates") {
+      document.querySelectorAll(".r-inp").forEach(inp => {
+        const g = state.garments.find(x => x.id === Number(inp.dataset.id));
+        if (g && Number(inp.value) > 0) g.price = Number(inp.value);
+      });
+      save("dah_v7_garments", state.garments);
+      pushConfig();
+      renderCatalog();
+      renderBasket();
+      toast("Rates synced");
+    } else if (a === "addQuote") {
+      const t = $("new-quote-text").value.trim();
+      if (!t) return;
+      state.quotes.push({ text: t, author: $("new-quote-author").value.trim() || "Dry at Home" });
+      save("dah_v7_quotes", state.quotes);
+      pushConfig();
+      renderQuotes();
+    } else if (a === "delQuote") {
+      state.quotes.splice(Number(b.dataset.idx), 1);
+      save("dah_v7_quotes", state.quotes);
+      pushConfig();
+      renderQuotes();
+    } else if (a === "delOrder") {
+      const o = state.orders.splice(Number(b.dataset.idx), 1)[0];
+      save("dah_v6_orders", state.orders);
+      if (o && navigator.onLine && dbUrl()) fetch(`${dbUrl()}/orders/${encodeURIComponent(o.id)}.json`, { method: "DELETE" }).catch(() => {});
+      renderPOS();
+    }
+  });
+
+  document.addEventListener("change", e => {
+    const el = e.target;
+    if (el.id === "service-speed" || el.id === "gst-mode") renderBasket();
+    if (el.dataset.stage !== undefined) {
+      const o = state.orders[Number(el.dataset.stage)];
+      o.stage = Number(el.value);
+      save("dah_v6_orders", state.orders);
+      if (navigator.onLine && dbUrl()) fetch(`${dbUrl()}/orders/${encodeURIComponent(o.id)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(o) }).catch(() => {});
+    }
+    if (el.dataset.rider !== undefined) {
+      const o = state.orders[Number(el.dataset.rider)];
+      o.rider = el.value;
+      save("dah_v6_orders", state.orders);
+      if (navigator.onLine && dbUrl()) fetch(`${dbUrl()}/orders/${encodeURIComponent(o.id)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(o) }).catch(() => {});
+    }
+  });
+
+  document.addEventListener("input", e => {
+    if (e.target.id === "catalog-search") {
+      state.q = e.target.value.trim().toLowerCase();
+      renderCatalog();
+    }
+  });
+
+  let taps = 0;
+  $("secret-pos").addEventListener("click", () => {
+    if (++taps >= 4) {
+      taps = 0;
+      $("nav-pos").classList.remove("hidden");
+      $("bnav-pos").classList.remove("hidden");
+      ["customer", "rider", "pos"].forEach(s => $("sec-" + s).classList.toggle("hidden", s !== "pos"));
+    }
+  });
+
+  const updNet = () => {
+    $("net-status").classList.toggle("offline", !navigator.onLine);
+    $("net-status-text").textContent = navigator.onLine ? "Online" : "Offline";
+  };
+  updNet();
+  window.addEventListener("online", () => { updNet(); pullAll(); });
+  window.addEventListener("offline", updNet);
+  renderQuotes();
+  renderCatalog();
+  renderBasket();
+  pullAll();
+  setInterval(pullAll, 20000);
+})();
+</script>
+</body>
+</html>
