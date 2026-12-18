@@ -47,12 +47,16 @@ jobs:
           rm -rf android/app/src/main/res/icon
           find android/app/src/main/res -type f \( -iname ".jpg" -o -iname ".jpeg" \) -delete
 
-          if grep -rn "ic_launcher_background" android/app/src/main/res/ >/dev/null 2>&1; then
-            if [ ! -f "android/app/src/main/res/values/ic_launcher_background.xml" ] && \
-               ! ls android/app/src/main/res/drawable*/ic_launcher_background.* android/app/src/main/res/mipmap*/ic_launcher_background.* >/dev/null 2>&1; then
-              mkdir -p android/app/src/main/res/values
-              printf '%s' 'PHJlc291cmNlcz4KICAgIDxjb2xvciBuYW1lPSJpY19sYXVuY2hlcl9iYWNrZ3JvdW5kIj4jMEYyOTQyPC9jb2xvcj4KPC9yZXNvdXJjZXM+Cg==' | base64 -d > android/app/src/main/res/values/ic_launcher_background.xml
-            fi
+          # Create drawable background so @drawable/ic_launcher_background always exists
+          mkdir -p android/app/src/main/res/drawable
+          printf '%s' 'PHNocGUgeG1sbnM6YW5kcm9pZD0iaHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lkIiBhbmRyb2lkOnNoYXBlPSJyZWN0YW5nbGUiPjxzb2xpZCBhbmRyb2lkOmNvbG9yPSIjMEYyOTQyIi8+PC9zaGFwZT4K' | base64 -d > android/app/src/main/res/drawable/ic_launcher_background.xml
+
+          # Fix any mipmap-anydpi-v26 XMLs pointing to missing mipmap/ic_launcher_background
+          if [ -d "android/app/src/main/res/mipmap-anydpi-v26" ]; then
+            for f in android/app/src/main/res/mipmap-anydpi-v26/*.xml; do
+              [ -f "$f" ] || continue
+              sed -i 's|@mipmap/ic_launcher_background|@drawable/ic_launcher_background|g' "$f"
+            done
           fi
 
           npx cap copy android
