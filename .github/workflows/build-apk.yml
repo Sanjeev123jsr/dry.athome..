@@ -51,7 +51,7 @@ jobs:
           mkdir -p android/app/src/main/res/drawable
           printf '%s' 'PHNoYXBlIHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCIgYW5kcm9pZDpzaGFwZT0icmVjdGFuZ2xlIj48c29saWQgYW5kcm9pZDpjb2xvcj0iIzBGMjk0MiIvPjwvc2hhcGU+Cg==' | base64 -d > android/app/src/main/res/drawable/ic_launcher_background.xml
 
-          # Fix any mipmap-anydpi-v26 XMLs pointing to missing mipmap/ic_launcher_background
+          # Fix any existing mipmap-anydpi-v26 XMLs pointing to missing mipmap/ic_launcher_background
           if [ -d "android/app/src/main/res/mipmap-anydpi-v26" ]; then
             for f in android/app/src/main/res/mipmap-anydpi-v26/*.xml; do
               [ -f "$f" ] || continue
@@ -60,6 +60,20 @@ jobs:
           fi
 
           npx cap copy android
+
+          # Apply custom Dry at Home icon from assets/icon/app_icon.png
+          if [ -f "assets/icon/app_icon.png" ]; then
+            for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              mkdir -p "android/app/src/main/res/$d"
+              cp -f "assets/icon/app_icon.png" "android/app/src/main/res/$d/ic_launcher.png"
+              cp -f "assets/icon/app_icon.png" "android/app/src/main/res/$d/ic_launcher_round.png"
+              cp -f "assets/icon/app_icon.png" "android/app/src/main/res/$d/ic_launcher_foreground.png"
+            done
+
+            mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+            printf '%s' 'PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPGFkYXB0aXZlLWljb24geG1sbnM6YW5kcm9pZD0iaHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lkIj4KICAgIDxiYWNrZ3JvdW5kIGFuZHJvaWQ6ZHJhd2FibGU9IkBkcmF3YWJsZS9pY19sYXVuY2hlcl9iYWNrZ3JvdW5kIi8+CiAgICA8Zm9yZWdyb3VuZCBhbmRyb2lkOmRyYXdhYmxlPSJAbWlwbWFwL2ljX2xhdW5jaGVyX2ZvcmVncm91bmQiLz4KPC9hZGFwdGl2ZS1pY29uPgo=' | base64 -d > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+            cp -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          fi
 
       - name: Build Debug APK
         working-directory: android
