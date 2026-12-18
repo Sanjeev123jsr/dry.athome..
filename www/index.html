@@ -925,7 +925,7 @@
     renderTrackedOrder(false);
     if (unlockedHistoryPhoneKey) renderMyOrderHistory(unlockedHistoryPhoneKey, false);
     if (state.role) renderPOS();
-    if (state.loggedRider) renderRiderAssignedOrders();
+    if (state.loggedRider) renderRiderDuty();
     const delOrd = state.orders.find(o => Number(o.stage) === 5 && `${o.id}:5` !== lastNotifiedDeliveredKey);
     if (delOrd) { lastNotifiedDeliveredKey = `${delOrd.id}:5`; showToast(`✅ Delivered: ${delOrd.id}`); }
   }
@@ -1357,9 +1357,40 @@
 
   function revealPOS(skip=false) {
     if (!skip) { const p=prompt("Staff/Owner PIN:"); if(p===null)return; if(p===state.pins.owner)state.role="owner"; else if(p===state.pins.staff)state.role="staff"; else return showToast("Galat PIN","error"); }
-    $("nav-pos").classList.remove("hidden"); $("pos-gate").classList.add("hidden"); $("pos-dashboard").classList.remove("hidden"); switchMainSection("pos");
+    $("nav-pos").classList.remove("hidden");
+    const unlocked = Boolean(state.role);
+    $("pos-gate").classList.toggle("hidden", unlocked);
+    $("pos-dashboard").classList.toggle("hidden", !unlocked);
+    switchMainSection("pos");
   }
-  let taps=0; $("pos-secret-trigger").addEventListener("click",()=>{ if(++taps>=4){taps=0;revealPOS(false);} });
+
+  let taps=0, tapTimer=null;
+  $("pos-secret-trigger").addEventListener("click",()=>{
+    clearTimeout(tapTimer);
+    tapTimer=setTimeout(()=>{ taps=0; },1500);
+    if(++taps>=4){
+      taps=0;
+      $("nav-pos").classList.remove("hidden");
+      $("pos-gate").classList.remove("hidden");
+      $("pos-dashboard").classList.add("hidden");
+      switchMainSection("pos");
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const key = (e.key || "").toLowerCase();
+    const isPosShortcut = (e.ctrlKey || e.metaKey) && e.shiftKey && key === "p";
+    if (!isPosShortcut) return;
+    e.preventDefault();
+    e.stopPropagation();
+    $("nav-pos").classList.remove("hidden");
+    const unlocked = Boolean(state.role);
+    $("pos-gate").classList.toggle("hidden", unlocked);
+    $("pos-dashboard").classList.toggle("hidden", !unlocked);
+    switchMainSection("pos");
+    $("pos-pin-input")?.focus();
+  });
+
   if (syncChannel) syncChannel.onmessage=()=>{ state.orders=load("dah_v6_orders",state.orders); if(state.role)renderPOS(); if(state.loggedRider)renderRiderDuty(); if(unlockedHistoryPhoneKey)renderMyOrderHistory(unlockedHistoryPhoneKey,false); };
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("btn-install-app").classList.remove("hidden");});
   const updNet=()=>{ $("net-status").classList.toggle("offline",!navigator.onLine); $("net-status-text").textContent=navigator.onLine?"Online":"Offline Mode"; };
@@ -1368,6 +1399,7 @@
   localStorage.setItem("dah_v6_firebase_url", getFirebaseUrl());
   $("hint-staff").textContent=state.pins.staff; $("hint-owner").textContent=state.pins.owner;
   renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); renderRepeatedCustomer(); startFirebaseSync();
+  if (location.hash === "#pos") { $("nav-pos").classList.remove("hidden"); $("pos-gate").classList.remove("hidden"); switchMainSection("pos"); }
   setInterval(()=>{ if(state.quotes.length>1 && !$("section-customer").classList.contains("hidden")){quoteIndex++;renderQuotesWidget();} },7000);
 })();
 </script>
