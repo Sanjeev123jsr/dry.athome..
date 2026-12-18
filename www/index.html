@@ -8,7 +8,53 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link id="pwa-manifest" rel="manifest">
 <title>Dry at Home — Unified Customer, Rider GPS & POS App v5 (Jamshedpur)</title>
-<style>
+<style>/* 1. Header ke neeche content ko overlap hone se bachayein */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+main, .main, .content, .page-content {
+  padding-top: 12px;
+  padding-bottom: 84px; /* bottom nav ke liye jagah */
+}
+
+/* 2. Filter chips / pills ko smooth horizontal scroll dein */
+.filters, .filter-bar, .category-tabs, .chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+
+.filters::-webkit-scrollbar,
+.filter-bar::-webkit-scrollbar,
+.category-tabs::-webkit-scrollbar,
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.filters > *, .filter-bar > *, .category-tabs > *, .chips > * {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* 3. Search + language toggle row ko wrap/fit hone dein */
+.search-row, .search-bar-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.search-row input, .search-bar-row input {
+  flex: 1 1 180px;
+  min-width: 0;
+}
   :root {*, *::before, *::after {
   box-sizing: border-box;
   min-width: 0;
