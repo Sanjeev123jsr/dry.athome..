@@ -23,22 +23,26 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Initialize Capacitor Android if missing
+      - name: Initialize Capacitor Android
         run: |
           if [ ! -f "package.json" ]; then
             echo '{"name":"app","version":"1.0.0"}' > package.json
           fi
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          if [ ! -f "android/gradlew" ]; then
-            npx cap add android
-          fi
-          npx cap copy android
 
-      - name: Apply custom res icons if present
-        run: |
-          if [ -d "android/app/src/main/res" ]; then
-            cp -rf android/app/src/main/res/* android/app/src/main/res/ || true
+          if [ ! -f "android/gradlew" ]; then
+            if [ -d "android/app/src/main/res" ]; then
+              rm -rf /tmp/custom_res
+              cp -r android/app/src/main/res /tmp/custom_res
+            fi
+            rm -rf android
+            npx cap add android
+            if [ -d "/tmp/custom_res" ]; then
+              cp -rf /tmp/custom_res/* android/app/src/main/res/
+            fi
           fi
+
+          npx cap copy android
 
       - name: Build Debug APK
         working-directory: android
