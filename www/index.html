@@ -444,6 +444,13 @@
     const d = String(p || "").replace(/\D+/g, "");
     return d.length > 10 && (d.startsWith("91") || d.startsWith("0")) ? d.slice(-10) : d;
   };
+  const normalizeIdKey = v => String(v || "").trim().toLowerCase();
+  const orderIdAliases = o => {
+    if (!o || typeof o !== "object") return [];
+    const list = [o.id, o.orderId, o.clientOrderId, o.intakeId, o.sourceBookingId, o.legacyId];
+    if (Array.isArray(o.aliases)) list.push(...o.aliases);
+    return [...new Set(list.map(normalizeIdKey).filter(Boolean))];
+  };
   const normalizeFirebaseUrl = raw => {
     let u = String(raw || "").trim().replace(/^"+|"+$/g,"").replace(/\/+$/,"").replace(/^HTTPS:\/\//i,"https://");
     const m = u.match(/\/database\/([^/]+)\/data/i);
@@ -486,6 +493,10 @@
     if (!ord || !ord.id || !navigator.onLine) return false;
     const safeId = String(ord.id).replace(/[.#$[\]/]/g, "-");
     const payload = {
+      id: String(ord.id).trim(),
+      orderId: String(ord.id).trim(),
+      clientOrderId: String(ord.id).trim(),
+      preserveOrderId: true,
       customerName: String(ord.name || "Customer").trim(),
       phone: String(ord.phone || "").trim(),
       pickupSlot: String(ord.slot || "Standard"),
@@ -511,6 +522,12 @@
     } catch { return false; }
   }
 
+  function findOrderIndexByAnyId(idVal) {
+    const key = normalizeIdKey(idVal);
+    if (!key) return -1;
+    return state.orders.findIndex(o => orderIdAliases(o).includes(key));
+  }
+
   function applyStreamSnapshot(path, data) {
     const clean = String(path||"/").replace(/^\/+|\/+$/g,"");
     if (!clean) {
@@ -518,7 +535,8 @@
       if (data && typeof data === "object") {
         for (const [k, v] of Object.entries(data)) {
           if (v && typeof v === "object") {
-            const id = v.id || k; arr.push({ ...v, id });
+            const id = v.orderId || v.clientOrderId || v.id || k;
+            arr.push({ ...v, id, orderId: v.orderId || id });
             const m = String(id).match(/DAH-(\d+)/); if (m) state.orderSeq = Math.max(state.orderSeq, Number(m[1]));
           }
         }
@@ -526,14 +544,18 @@
       arr.sort((a,b) => Number((String(b.id).match(/DAH-(\d+)/)||[])[1]||0) - Number((String(a.id).match(/DAH-(\d+)/)||[])[1]||0));
       state.orders = arr;
     } else {
-      const seg = clean.split("/"), ord = state.orders.find(x => x.id === seg[0]);
+      const seg = clean.split("/");
+      const ordIdx = findOrderIndexByAnyId(seg[0]);
       if (seg.length === 1) {
-        const i = state.orders.findIndex(x => x.id === seg[0]);
-        if (!data) { if (i > -1) state.orders.splice(i,1); }
-        else if (i > -1) state.orders[i] = { ...data, id: data.id || seg[0] };
-        else state.orders.unshift({ ...data, id: data.id || seg[0] });
-      } else if (ord) {
-        let t = ord; for (let i=1;i<seg.length-1;i++) t = t[seg[i]] = t[seg[i]] || {};
+        if (!data) { if (ordIdx > -1) state.orders.splice(ordIdx,1); }
+        else {
+          const canonicalId = data.orderId || data.clientOrderId || data.id || seg[0];
+          const merged = { ...data, id: canonicalId, orderId: data.orderId || canonicalId };
+          if (ordIdx > -1) state.orders[ordIdx] = { ...state.orders[ordIdx], ...merged };
+          else state.orders.unshift(merged);
+        }
+      } else if (ordIdx > -1) {
+        let t = state.orders[ordIdx]; for (let i=1;i<seg.length-1;i++) t = t[seg[i]] = t[seg[i]] || {};
         t[seg[seg.length-1]] = data;
       }
     }
@@ -681,17 +703,22 @@
   }
 
   function renderTrackedOrder(showNotFound=false) {
-    const q = $("track-input").value.trim().toLowerCase(); if (!q) return;
-    const matches = state.orders.filter(o => String(o.id||"").toLowerCase()===q || normalizePhoneKey(o.phone)===normalizePhoneKey(q));
+    const rawQ = $("track-input").value.trim();
+    const q = normalizeIdKey(rawQ);
+    if (!q) return;
+    const phoneKey = normalizePhoneKey(rawQ);
+    const matches = state.orders.filter(o => orderIdAliases(o).includes(q) || (phoneKey.length >= 10 && normalizePhoneKey(o.phone) === phoneKey));
     if (!matches.length) {
       if (showNotFound) $("track-output").innerHTML = `<p style="color:var(--danger);margin-top:8px;font-size:0.86rem;">Order not found.</p>`;
       $("customer-upi-qr-box").classList.add("hidden"); return;
     }
     $("track-output").innerHTML = matches.map(ord => {
       const st = stageIndexFromOrder(ord);
+      const displayId = ord.orderId || ord.id;
+      const mappedNote = (ord.id && ord.orderId && ord.id !== ord.orderId) ? ` <small style="color:var(--muted);">(POS: ${ord.id})</small>` : "";
       return `
       <div style="margin-top:10px;padding:12px;background:var(--card-subtle);border-radius:11px;border:1px solid var(--border);">
-        <div class="summary-line"><strong>${ord.id} — ${ord.name || ord.customer || "Customer"}</strong><div style="display:flex;gap:6px;flex-wrap:wrap;">${ord.paid?`<span class="badge badge-ok">PAID</span>`:`<a href="${upiLinkForOrder(ord)}" class="badge badge-warn" style="text-decoration:none;">💳 Pay ₹${ord.total}</a>`}<span class="badge">${STAGES[st]}</span></div></div>
+        <div class="summary-line"><strong>${displayId}${mappedNote} — ${ord.name || ord.customer || "Customer"}</strong><div style="display:flex;gap:6px;flex-wrap:wrap;">${ord.paid?`<span class="badge badge-ok">PAID</span>`:`<a href="${upiLinkForOrder(ord)}" class="badge badge-warn" style="text-decoration:none;">💳 Pay ₹${ord.total}</a>`}<span class="badge">${STAGES[st]}</span></div></div>
         <small>Rider: <strong>${ord.rider || "Unassigned"}</strong> | Slot: ${ord.slot||"Standard"} | Total: ₹${ord.total}</small>
         <div class="stage-bar">${STAGES.map((s,i)=>`<div class="stage-step ${i<=st?"done":""}">${s}</div>`).join("")}</div>
         ${ord.garmentNotes && Object.keys(ord.garmentNotes).length ? `<div style="margin-top:6px;font-size:0.76rem;color:#92400e;">🏷️ ${Object.entries(ord.garmentNotes).map(([k,v])=>`${k}: ${v}`).join(" | ")}</div>` : ""}
@@ -722,11 +749,12 @@
     gate.classList.add("hidden"); badgeEl.textContent = `${orders.length} Order${orders.length>1?"s":""}`;
     listEl.innerHTML = orders.map((o,i) => {
       const st = stageIndexFromOrder(o);
+      const trackKey = o.orderId || o.id;
       return `
       <div style="padding:10px 12px;margin-bottom:8px;background:var(--card-subtle);border:1px solid var(--border);border-radius:11px;">
-        <div class="summary-line"><div><strong>${o.id}</strong> <small style="color:var(--muted);">${o.date||""}</small></div><div style="display:flex;gap:6px;"><span class="badge ${o.paid?"badge-ok":"badge-warn"}">${o.paid?"PAID":"DUE"}</span><span class="badge">${STAGES[st]}</span></div></div>
+        <div class="summary-line"><div><strong>${trackKey}</strong> <small style="color:var(--muted);">${o.date||""}</small></div><div style="display:flex;gap:6px;"><span class="badge ${o.paid?"badge-ok":"badge-warn"}">${o.paid?"PAID":"DUE"}</span><span class="badge">${STAGES[st]}</span></div></div>
         <div style="font-size:0.8rem;">${(o.items||[]).map(x=>`${x.name}×${x.qty}`).join(", ")}</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:0.8rem;"><strong>₹${o.total||0}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-action="trackSpecificHistoryOrder" data-order-id="${o.id}">📡 Track</button><button type="button" class="btn-primary btn-sm" data-action="reorderFromHistory" data-hist-phone="${pKey}" data-hist-idx="${i}">🔁 Reorder</button></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:0.8rem;"><strong>₹${o.total||0}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-action="trackSpecificHistoryOrder" data-order-id="${trackKey}">📡 Track</button><button type="button" class="btn-primary btn-sm" data-action="reorderFromHistory" data-hist-phone="${pKey}" data-hist-idx="${i}">🔁 Reorder</button></div></div>
       </div>`;
     }).join("");
   }
@@ -769,7 +797,8 @@
       if (b.total<MIN_ORDER_AMOUNT) return showToast(`Min order ₹${MIN_ORDER_AMOUNT} zaroori hai.`,"error");
       if (!name||!phone) return showToast("Name aur Phone dalein.","warn");
       state.orderSeq++; save("dah_v6_order_seq",state.orderSeq);
-      const ord = { id:`DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
+      const oid = `DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
+      const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
       state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",state.orders);
       pushIntakeBookingToFirebase(ord);
       broadcast("orders_updated");
