@@ -1943,15 +1943,22 @@
     else if (act==="exportDailyProfitXLS" || act==="exportXLS") {
       const esc = v => String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
       const dlXls = (filename, htmlTable) => {
-        const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"></head><body>${htmlTable}</body></html>`;
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([doc], { type:"application/vnd.ms-excel;charset=utf-8;" }));
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-        showToast(`${filename} downloaded!`);
+        const doc = `\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"></head><body>${htmlTable}</body></html>`;
+        const blob = new Blob([doc], { type:"application/vnd.ms-excel;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        try {
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          a.rel = "noopener";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast(`${filename} download start ho gayi!`);
+        } catch {
+          window.open(url, "_blank", "noopener");
+        }
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
       };
       if (act==="exportDailyProfitXLS") {
         const dMap = {};
