@@ -1220,6 +1220,19 @@
     return `${url}${sep}auth=${encodeURIComponent(token)}`;
   }
 
+  async function firebaseAuthFetch(baseUrl, options = {}, retried = false) {
+    let token = await getValidFirebaseIdToken();
+    const res = await fetch(withAuthQuery(baseUrl, token), options);
+    if (res.status === 401 && !retried) {
+      token = await refreshFirebaseIdToken();
+      if (token) {
+        reconnectEventStreamsIfNeeded(token, true);
+        return firebaseAuthFetch(baseUrl, options, true);
+      }
+    }
+    return res;
+  }
+
   async function pushOrderToFirebase(ord, retried = false) {
     if (!ord || !ord.id || !navigator.onLine) return false;
     const safeId = String(ord.id).replace(/[.#$[\]/]/g, "-");
@@ -1340,10 +1353,9 @@
 
   async function watchBookingsIntakeForPosAlert() {
     if (!navigator.onLine) return;
-    const token = await getValidFirebaseIdToken();
-    if (!token) return;
+    if (!firebaseAuthSession || !firebaseAuthSession.idToken) return;
     try {
-      const res = await fetch(withAuthQuery(`${getFirebaseUrl()}/bookings_intake.json`, token), { cache: "no-store" });
+      const res = await firebaseAuthFetch(`${getFirebaseUrl()}/bookings_intake.json`, { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
       intakeBookings = (data && typeof data === "object") ? data : {};
@@ -1442,7 +1454,7 @@
     save("dah_v6_orders", state.orders);
     knownOrderIds.add(ord.id);
     try {
-      await fetch(withAuthQuery(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(intakeId)}.json`, token), { method: "DELETE" });
+      await firebaseAuthFetch(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(intakeId)}.json`, { method: "DELETE" });
     } catch {}
     delete intakeBookings[intakeId];
     renderIntakeBookings();
@@ -1457,7 +1469,8 @@
     const ok = await asyncConfirm(`Delete pending booking ${intakeId}?`, "Delete Booking", true);
     if (!ok) return;
     try {
-      await fetch(withAuthQuery(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(intakeId)}.json`, token), { method: "DELETE" });
+      const res = await firebaseAuthFetch(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(intakeId)}.json`, { method: "DELETE" });
+      if (!res.ok) return showToast(`Delete failed (${res.status})`, "error");
       delete intakeBookings[intakeId];
       renderIntakeBookings();
       showToast(`Deleted ${intakeId}`);
@@ -1521,15 +1534,22 @@
     }
   }
 
-  async function pushConfigToFirebase(key, value) {
+  async function pushConfigToFirebase(key, value, retried = false) {
     if (!navigator.onLine || !key) return;
-    const token = await getValidFirebaseIdToken();
+    let token = await getValidFirebaseIdToken();
     try {
       const r = await fetch(withAuthQuery(`${getFirebaseUrl()}/config/${encodeURIComponent(key)}.json`, token), {
         method:"PUT",
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify(value)
       });
+      if (r.status === 401 && !retried) {
+        token = await refreshFirebaseIdToken();
+        if (token) {
+          reconnectEventStreamsIfNeeded(token, true);
+          return pushConfigToFirebase(key, value, true);
+        }
+      }
       if (!r.ok) showToast(`Config sync error (${r.status})`, "warn");
     } catch {}
   }
@@ -1554,20 +1574,34 @@
     }
   }
 
-  async function pullConfigFromFirebase() {
+  async function pullConfigFromFirebase(retried = false) {
     if (!navigator.onLine) return;
-    const token = await getValidFirebaseIdToken();
+    let token = await getValidFirebaseIdToken();
     try {
       const r = await fetch(withAuthQuery(`${getFirebaseUrl()}/config.json`, token), { cache:"no-store" });
+      if (r.status === 401 && !retried) {
+        token = await refreshFirebaseIdToken();
+        if (token) {
+          reconnectEventStreamsIfNeeded(token, true);
+          return pullConfigFromFirebase(true);
+        }
+      }
       if (r.ok) applyConfigSnapshot(await r.json());
     } catch {}
   }
 
-  async function pullOrdersFromFirebase() {
+  async function pullOrdersFromFirebase(retried = false) {
     if (!navigator.onLine) return;
-    const token = await getValidFirebaseIdToken();
+    let token = await getValidFirebaseIdToken();
     try {
       const r = await fetch(withAuthQuery(`${getFirebaseUrl()}/orders.json`, token), { cache:"no-store" });
+      if (r.status === 401 && !retried) {
+        token = await refreshFirebaseIdToken();
+        if (token) {
+          reconnectEventStreamsIfNeeded(token, true);
+          return pullOrdersFromFirebase(true);
+        }
+      }
       if (r.ok) applyStreamSnapshot("/", await r.json());
     } catch {}
   }
@@ -2288,7 +2322,12 @@
       const idx=Number(btn.dataset.idx), target=state.orders[idx];
       const ok=await asyncConfirm(`Delete order ${target ? target.id : ""}?`, "Delete Order", true);
       if(!ok) return;
-      const o=state.orders.splice(idx,1)[0]; save("dah_v6_orders",state.orders); if(o&&navigator.onLine) getValidFirebaseIdToken().then(t=>fetch(withAuthQuery(`${getFirebaseUrl()}/orders/${encodeURIComponent(o.id)}.json`,t),{method:"DELETE"}).catch(()=>{})); renderPOS();
+      const o=state.orders.splice(idx,1)[0]; save("dah_v6_orders",state.orders);
+      if(o&&navigator.onLine){
+        const safeId=String(o.id).replace(/[.#$[\]/]/g,"-");
+        firebaseAuthFetch(`${getFirebaseUrl()}/orders/${encodeURIComponent(safeId)}.json`,{method:"DELETE"}).catch(()=>{});
+      }
+      renderPOS();
     }
     else if (act==="addExpense") { const d=$("exp-desc").value.trim(), a=Number($("exp-amt").value); if(!d||a<=0) return; const raw=$("exp-date").value; const date=raw?raw.split("-").reverse().map(Number).join("/"):new Date().toLocaleDateString("en-IN"); state.expenses.unshift({date,desc:d,cat:$("exp-cat").value,amount:a}); save("dah_v6_expenses",state.expenses); $("exp-desc").value=""; $("exp-amt").value=""; renderPOS(); }
     else if (act==="delExp") { state.expenses.splice(Number(btn.dataset.idx),1); save("dah_v6_expenses",state.expenses); renderPOS(); }
