@@ -1010,6 +1010,9 @@
   let activeStreamToken = "";
   let intakeBookings = {}, intakeSeenIds = new Set(), intakeInitialized = false, intakePollTimer = null;
   const alertedCustomerSigs = new Set();
+  const FIRST20_VOICE_TEXT = "Aap ek time FIRST 20 use kar chuke ho! Ab kya bacche ki jaan loge?";
+  const USED_FIRST20_KEY = "dah_v10_used_first20_phones";
+  let usedFirst20Phones = new Set(load(USED_FIRST20_KEY, []));
   const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("dah_v9_live_sync") : null;
   const broadcast = type => { if (syncChannel) try { syncChannel.postMessage({ type, ts:Date.now() }); } catch {} };
 
@@ -1945,6 +1948,26 @@
     } catch {}
   }
 
+  function playFirst20VoiceAlert(message = FIRST20_VOICE_TEXT) {
+    if (posAlertMuted) return;
+    const audio = new Audio("./promo_alert.mp3");
+    audio.play().catch(() => {
+      playAlertBeep(520, 0.35);
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(message);
+          utter.lang = "hi-IN";
+          utter.rate = 1;
+          const voices = window.speechSynthesis.getVoices?.() || [];
+          const hiVoice = voices.find(v => (v.lang || "").toLowerCase().startsWith("hi"));
+          if (hiVoice) utter.voice = hiVoice;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch {}
+    });
+  }
+
   function triggerBrowserAlert(title, body) {
     if (posAlertMuted) return;
     if ("Notification" in window && Notification.permission === "granted") {
@@ -2137,7 +2160,33 @@
       if (!name||price<=0) return showToast("Name & price dalein.","warn");
       state.basket.push({id:Date.now(),name,price,qty:1}); $("custom-name").value=""; $("custom-price").value=""; renderBasket();
     } else if (act==="clearBasket") { state.basket=[]; state.promoApplied=false; renderCatalog(); renderBasket(); }
-    else if (act==="applyPromo") { state.promoApplied=$("promo-code").value.trim().toUpperCase()==="FIRST20"; showToast(state.promoApplied?"FIRST20 applied!":"Invalid code",state.promoApplied?"info":"warn"); renderBasket(); }
+    else if (act==="applyPromo") {
+      const code = $("promo-code").value.trim().toUpperCase();
+      if (code !== "FIRST20") {
+        state.promoApplied = false;
+        showToast("Invalid code", "warn");
+        renderBasket();
+        return;
+      }
+      const pKey = normalizePhoneKey($("cust-phone").value);
+      if (pKey.length < 10) {
+        state.promoApplied = false;
+        showToast("Pehle 10-digit mobile number dalein.", "warn");
+        renderBasket();
+        return;
+      }
+      const alreadyUsed = usedFirst20Phones.has(pKey) || state.orders.some(o => normalizePhoneKey(o.phone) === pKey && Number(o.disc || 0) > 0);
+      if (alreadyUsed) {
+        state.promoApplied = false;
+        playFirst20VoiceAlert();
+        showToast("FIRST20 pehle use ho chuka hai!", "error");
+        renderBasket();
+        return;
+      }
+      state.promoApplied = true;
+      showToast("FIRST20 applied!");
+      renderBasket();
+    }
     else if (act==="pinGPS") navigator.geolocation && navigator.geolocation.getCurrentPosition(p=>$("cust-gps").value=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`);
     else if (act==="applySamePhoneMatch" && matchedSamePhoneCustomer) {
       const m=matchedSamePhoneCustomer; $("cust-name").value=m.name||""; $("cust-address").value=m.address||""; $("cust-gps").value=m.gps||"";
@@ -2151,6 +2200,13 @@
       const oid = `DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
       const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", riderLiveGpsUpdatedAt:0, riderLiveGpsUpdatedAtIso:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
       state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",state.orders);
+      if (state.promoApplied && ord.disc > 0) {
+        const pKey = normalizePhoneKey(phone);
+        if (pKey.length >= 10) {
+          usedFirst20Phones.add(pKey);
+          save(USED_FIRST20_KEY, [...usedFirst20Phones]);
+        }
+      }
       getValidFirebaseIdToken().then(tok => { if (tok) pushOrderToFirebase(ord); else pushIntakeBookingToFirebase(ord); });
       broadcast("orders_updated");
       knownOrderIds.add(ord.id); alertedCustomerSigs.add(`${normalizeIdKey(oid)}|0|0`);
@@ -2177,7 +2233,7 @@
         ].filter(Boolean);
         window.open(`https://wa.me/919097037207?text=${encodeURIComponent(lines.join("\n"))}`,"_blank");
       }
-      state.basket=[]; $("cust-notes").value=""; renderCatalog(); renderBasket();
+      state.basket=[]; state.promoApplied=false; $("cust-notes").value=""; renderCatalog(); renderBasket();
     } else if (act==="approveIntake") {
       await approveIntakeBooking(btn.dataset.intakeId);
     } else if (act==="rejectIntake") {
@@ -2439,7 +2495,10 @@
   });
 
   document.addEventListener("input", e => {
-    if (e.target.id==="cust-phone") renderRepeatedCustomer();
+    if (e.target.id==="cust-phone") {
+      if (state.promoApplied) { state.promoApplied = false; renderBasket(); }
+      renderRepeatedCustomer();
+    }
     if (e.target.id==="catalog-search") { state.catalogQuery=e.target.value; renderCatalog(); }
     if (e.target.id==="pos-order-search") { state.orderSearch=e.target.value; renderPOS(); }
   });
