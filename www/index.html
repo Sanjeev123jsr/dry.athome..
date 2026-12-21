@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -344,7 +345,7 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 
 <div class="fk-promo-strip">
 <div><strong>⚡ Express 24-Hr & Free Doorstep Pickup (Min. Order ₹299)</strong> in Kadma, Bistupur, Sakchi, Sonari & across Jamshedpur</div>
-<span class="badge badge-ok">Code: FIRST20 (20% OFF • 1st Order) + Repeat Wallet ₹20</span>
+<span class="badge badge-ok">Code: FIRST20 (20% OFF • 1st Order) + Owner Wallet Credit</span>
 </div>
 
 <div class="card">
@@ -379,7 +380,7 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 
 <div id="customer-history-box" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);">
 <div class="summary-line" style="margin-bottom:8px;">
-<strong>📜 My Order History (Sirf Apne Orders)</strong>
+<strong>📜 My Order History & Wallet Passbook</strong>
 <span class="badge" id="history-count-badge">0 Orders</span>
 </div>
 <div class="row" style="margin-bottom:6px;">
@@ -396,6 +397,7 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 <button type="button" class="btn-primary btn-sm" data-action="verifyHistoryOtp" style="flex:0.45;">Unlock History</button>
 </div>
 </div>
+<div id="history-wallet-passbook" class="hidden" style="margin-bottom:8px;padding:10px 12px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:11px;font-size:0.8rem;"></div>
 <div id="history-orders-list"></div>
 </div>
 
@@ -666,6 +668,7 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 
 <div class="sub-tabs">
 <button class="sub-tab active" data-action="posSubTab" data-sub="orders" id="subbtn-orders">📋 Orders & Live Status</button>
+<button class="sub-tab" data-action="posSubTab" data-sub="wallets" id="subbtn-wallets">🪙 Customer Wallets</button>
 <button class="sub-tab" data-action="posSubTab" data-sub="sync" id="subbtn-sync">🔄 Import DAH_SYNC</button>
 <button class="sub-tab" data-action="posSubTab" data-sub="rider" id="subbtn-rider">🛵 Rider GPS</button>
 <button class="sub-tab" data-action="posSubTab" data-sub="quotes" id="subbtn-quotes">💬 Quotes</button>
@@ -697,6 +700,45 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 <thead><tr><th>Order ID</th><th>Customer & Locality</th><th>Items, Total & Payment</th><th>Live Stage</th><th>Assigned Rider & GPS</th><th>Actions</th></tr></thead>
 <tbody id="pos-orders-tbody"></tbody>
 </table>
+</div>
+</div>
+
+<div id="pos-sub-wallets" class="hidden">
+<div class="card" style="background:var(--card-subtle);">
+<h3>
+<span>➕ Add / Sync Customer to Wallet</span>
+<span class="badge badge-ok" id="wallet-total-customers-badge">0 Wallets</span>
+</h3>
+<div class="row" style="align-items:flex-end;">
+<div><label style="font-size:0.78rem;font-weight:700;">Customer Name *</label><input type="text" id="new-wallet-cust-name" placeholder="e.g. Rahul Verma" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Mobile (10 digits) *</label><input type="tel" id="new-wallet-cust-phone" maxlength="14" placeholder="e.g. 9835099999" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Locality</label><input type="text" id="new-wallet-cust-locality" placeholder="Kadma" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Opening Balance (₹)</label><input type="number" id="new-wallet-cust-bal" min="0" value="0" style="margin:0;"></div>
+<button type="button" class="btn-primary" data-action="addPosCustomerWallet" style="flex:0.45;">+ Add Customer</button>
+</div>
+</div>
+
+<div class="card">
+<h3>
+<span>📒 Customer Wallet Directory (Owner Manual Credit / Set)</span>
+<input type="search" id="wallet-search-input" placeholder="Search name or phone..." style="margin:0;width:230px;max-width:100%;padding:6px 10px;font-size:0.82rem;">
+</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Customer</th><th>Phone & Area</th><th>Wallet Balance</th><th>Orders</th><th>Owner Controls (Staff: View Only)</th></tr></thead>
+<tbody id="pos-wallet-tbody"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card" style="background:var(--card-subtle);">
+<h3><span>🧾 Wallet Ledger / Audit Log</span><span class="badge" id="wallet-ledger-filter-label">All Customers</span></h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Time</th><th>Phone</th><th>Type</th><th>Amount</th><th>Source</th><th>Note</th><th>By</th></tr></thead>
+<tbody id="pos-wallet-ledger-tbody"></tbody>
+</table>
+</div>
 </div>
 </div>
 
@@ -982,12 +1024,13 @@ const DEFAULT_QUOTES = [
 const FK_CAT_MAP = { daily:[1,2,3,4,5,24], ethnic:[6,7,8,9,10,11], winter:[12,13,14,15,16,17,18,19,20], extras:[21,22,23] };
 const STAGES = ["Booked","Picked Up","Washing","Steam Press","Out for Delivery","Delivered"];
 const MIN_ORDER_AMOUNT = 299;
-const REPEAT_WALLET_BONUS = 20;
 const RIDER_GPS_THROTTLE_MS = 10000;
 const DEFAULT_FIREBASE_DB_URL = "https://dry-at-home-default-rtdb.asia-southeast1.firebasedatabase.app";
 const FB_PUSH_QUEUE_KEY = "dah_v10_fb_push_queue";
 const USED_PROMO_KEY = "dah_v10_first20_used_phones";
 const WALLET_KEY = "dah_v10_wallet";
+const WALLET_PROFILES_KEY = "dah_v10_wallet_profiles";
+const WALLET_LEDGER_KEY = "dah_v10_wallet_ledger";
 const $ = id => document.getElementById(id);
 
 const escapeHtml = v => String(v == null ? "" : v)
@@ -1087,18 +1130,132 @@ return { name:(p[0]||"").trim(), phone:(p[1]||"").trim(), vehicle:(p[2]||"").tri
 const formatRiderDisplay = r => [r.name, r.phone, r.vehicle].filter(Boolean).join(" | ");
 
 let walletMap = load(WALLET_KEY, {});
+let walletProfiles = load(WALLET_PROFILES_KEY, {});
+let walletLedger = load(WALLET_LEDGER_KEY, []);
+let selectedWalletFilterPhone = "";
+let walletSearchQuery = "";
+
 const getWalletBalance = phone => {
 const k = normalizePhoneKey(phone);
 return k.length >= 10 ? Math.max(0, Number(walletMap[k] || 0)) : 0;
 };
-const adjustWalletBalance = (phone, delta) => {
+
+function recordWalletTx({ phone, type, amount, source, note, createdBy }) {
+const k = normalizePhoneKey(phone);
+if (k.length < 10) return;
+walletLedger.unshift({
+id: "WTX-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2,5).toUpperCase(),
+phone: k,
+type,
+amount: Number(amount || 0),
+source: source || "POS",
+note: note || "",
+createdBy: createdBy || (state.role || "system"),
+createdAt: Date.now()
+});
+walletLedger = walletLedger.slice(0, 500);
+save(WALLET_LEDGER_KEY, walletLedger);
+}
+
+function ensureCustomerWallet({ phone, name, locality, address, source = "POS_AUTO_CREATE", initialBalance = 0, syncCloud = true }) {
+const k = normalizePhoneKey(phone);
+if (k.length < 10) return null;
+const isNew = !walletProfiles[k] && !(k in walletMap);
+const prevProf = walletProfiles[k] || {};
+walletProfiles[k] = {
+phone: k,
+name: (name || prevProf.name || "Customer").trim(),
+locality: (locality || prevProf.locality || "Kadma").trim(),
+address: (address || prevProf.address || "").trim(),
+updatedAt: Date.now()
+};
+if (!(k in walletMap)) {
+walletMap[k] = Math.max(0, Number(initialBalance || 0));
+}
+save(WALLET_PROFILES_KEY, walletProfiles);
+save(WALLET_KEY, walletMap);
+if (isNew) {
+recordWalletTx({
+phone: k,
+type: Number(initialBalance || 0) > 0 ? "CREDIT" : "OPEN",
+amount: Number(initialBalance || 0),
+source,
+note: "Customer wallet auto-created",
+createdBy: state.role || "customer"
+});
+}
+if (syncCloud) pushWalletToFirebase(k);
+return walletProfiles[k];
+}
+
+function applyOwnerWalletOperation({ phone, mode, amount, note }) {
+const k = normalizePhoneKey(phone);
+if (k.length < 10) return false;
+if (state.role !== "owner") {
+showToast("Sirf Owner wallet balance add/deduct/set kar sakte hain.", "error");
+return false;
+}
+ensureCustomerWallet({ phone: k, source: "OWNER_WALLET", syncCloud: false });
+const cur = getWalletBalance(k);
+const amt = Math.max(0, Number(amount || 0));
+let next = cur, txType = "ADJUSTMENT", delta = 0;
+if (mode === "credit") {
+if (amt <= 0) return showToast("Positive amount dalein.", "warn"), false;
+next = cur + amt; txType = "CREDIT"; delta = amt;
+} else if (mode === "debit") {
+if (amt <= 0) return showToast("Positive amount dalein.", "warn"), false;
+next = Math.max(0, cur - amt); txType = "DEBIT"; delta = -(cur - next);
+} else if (mode === "set") {
+next = amt; txType = "SET"; delta = next - cur;
+}
+walletMap[k] = next;
+walletProfiles[k].updatedAt = Date.now();
+save(WALLET_KEY, walletMap);
+save(WALLET_PROFILES_KEY, walletProfiles);
+recordWalletTx({
+phone: k,
+type: txType,
+amount: mode === "set" ? next : Math.abs(delta),
+source: "OWNER_GRANT",
+note: note || `Owner ${mode} (₹${cur} → ₹${next})`,
+createdBy: "owner"
+});
+pushWalletToFirebase(k);
+broadcast("wallets_updated");
+return true;
+}
+
+const adjustWalletBalance = (phone, delta, meta = {}) => {
 const k = normalizePhoneKey(phone);
 if (k.length < 10) return 0;
-const next = Math.max(0, Number(walletMap[k] || 0) + Number(delta || 0));
+ensureCustomerWallet({ phone: k, name: meta.name, locality: meta.locality, address: meta.address, syncCloud: false });
+const cur = getWalletBalance(k);
+const next = Math.max(0, cur + Number(delta || 0));
 walletMap[k] = next;
 save(WALLET_KEY, walletMap);
+if (Number(delta || 0) !== 0) {
+recordWalletTx({
+phone: k,
+type: Number(delta) > 0 ? "CREDIT" : "DEBIT",
+amount: Math.abs(Number(delta)),
+source: meta.source || "POS_ORDER",
+note: meta.note || "",
+createdBy: meta.createdBy || "system"
+});
+}
+pushWalletToFirebase(k);
+broadcast("wallets_updated");
 return next;
 };
+
+function syncAllOrdersToWallets() {
+state.orders.forEach(o => {
+const k = normalizePhoneKey(o.phone);
+if (k.length >= 10) {
+ensureCustomerWallet({ phone: k, name: o.name, locality: o.locality, address: o.address, syncCloud: false });
+}
+});
+}
 
 const initialOrders = load("dah_v6_orders", []);
 const maxSeq = initialOrders.reduce((m, o) => { const mm = String(o.id||"").match(/DAH-(\d+)/); return mm ? Math.max(m, Number(mm[1])) : m; }, 1000);
@@ -1115,6 +1272,8 @@ orders: initialOrders, expenses: load("dah_v6_expenses", []), orderSeq: load("da
 riderSettlements: load("dah_v6_rider_settlements", {}),
 basket:[], role:null, loggedRider:null, lastOrderForSync:null
 };
+
+syncAllOrdersToWallets();
 
 let quoteIndex = 0, unlockedHistoryPhoneKey = "", pendingRiderOtpChallenge = null, matchedSamePhoneCustomer = null;
 let riderWatchId = null, lastRiderPushAt = 0, soloRiderWatchId = null, orderStreamSource = null, orderPollTimer = null, deferredPrompt = null, lastNotifiedDeliveredKey = "";
@@ -1410,6 +1569,48 @@ handleAuthSessionExpired("401 retry ke baad bhi session invalid hai");
 return res;
 }
 
+async function pushWalletToFirebase(phoneKey) {
+if (!navigator.onLine || !phoneKey) return;
+const token = await getValidFirebaseIdToken();
+if (!token) return;
+const payload = {
+balance: getWalletBalance(phoneKey),
+profile: walletProfiles[phoneKey] || { phone: phoneKey },
+updatedAt: Date.now()
+};
+try {
+await fetch(withAuthQuery(`${getFirebaseUrl()}/wallets/${encodeURIComponent(phoneKey)}.json`, token), {
+method: "PUT",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify(payload)
+});
+} catch {}
+}
+
+async function pullWalletsFromFirebase() {
+if (!navigator.onLine) return;
+const token = await getValidFirebaseIdToken();
+if (!token) return;
+try {
+const r = await fetch(withAuthQuery(`${getFirebaseUrl()}/wallets.json`, token), { cache: "no-store" });
+if (!r.ok) return;
+const data = await r.json();
+if (!data || typeof data !== "object") return;
+Object.entries(data).forEach(([k, v]) => {
+if (!v || typeof v !== "object") return;
+const pKey = normalizePhoneKey(k);
+if (pKey.length < 10) return;
+walletMap[pKey] = Math.max(0, Number(v.balance || 0));
+if (v.profile && typeof v.profile === "object") {
+walletProfiles[pKey] = { ...(walletProfiles[pKey] || {}), ...v.profile, phone: pKey };
+}
+});
+save(WALLET_KEY, walletMap);
+save(WALLET_PROFILES_KEY, walletProfiles);
+if (state.role) renderWalletManager();
+} catch {}
+}
+
 async function pushOrderToFirebase(ord, retried = false) {
 if (!ord || !ord.id || !navigator.onLine) return false;
 const safeId = String(ord.id).replace(/[.#$[\]/]/g, "-");
@@ -1620,6 +1821,7 @@ if (m) state.orderSeq = Math.max(state.orderSeq, Number(m[1]));
 save("dah_v6_order_seq", state.orderSeq);
 state.orders.unshift(ord);
 save("dah_v6_orders", state.orders);
+ensureCustomerWallet({ phone: ord.phone, name: ord.name, locality: ord.locality, address: ord.address, source: "INTAKE_APPROVE" });
 knownOrderIds.add(ord.id);
 try { await firebaseAuthFetch(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(intakeId)}.json`, { method: "DELETE" }); } catch {}
 delete intakeBookings[intakeId];
@@ -1669,6 +1871,7 @@ t[seg[seg.length-1]] = data;
 }
 }
 save("dah_v6_orders", state.orders); save("dah_v6_order_seq", state.orderSeq);
+syncAllOrdersToWallets();
 if (posAlertsInitialized && !state.role) {
 for (const o of state.orders) {
 const k = normalizeIdKey(o.orderId || o.id);
@@ -1781,6 +1984,7 @@ syncFirebaseAuthUI();
 flushPendingFirebaseQueue().catch(() => {});
 pullOrdersFromFirebase();
 pullConfigFromFirebase();
+pullWalletsFromFirebase();
 watchBookingsIntakeForPosAlert();
 if (orderPollTimer) clearInterval(orderPollTimer);
 orderPollTimer = setInterval(async () => {
@@ -1789,6 +1993,7 @@ const tok = await getValidFirebaseIdToken();
 reconnectEventStreamsIfNeeded(tok, false);
 pullOrdersFromFirebase();
 pullConfigFromFirebase();
+pullWalletsFromFirebase();
 }, 8000);
 if (intakePollTimer) clearInterval(intakePollTimer);
 intakePollTimer = setInterval(() => { watchBookingsIntakeForPosAlert(); }, 5000);
@@ -1931,36 +2136,104 @@ $("customer-ext-map").href = `https://www.google.com/maps?q=${encodeURIComponent
 function renderMyOrderHistory(rawPhone, requireOtp=true) {
 const pKey = normalizePhoneKey(rawPhone);
 const orders = pKey.length>=10 ? state.orders.filter(o => normalizePhoneKey(o.phone)===pKey) : [];
-const listEl = $("history-orders-list"), badgeEl = $("history-count-badge"), gate = $("history-otp-gate");
-if (!orders.length) {
-badgeEl.textContent = "0 Orders"; gate.classList.add("hidden");
-listEl.innerHTML = `<p style="color:${pKey.length>=10?"var(--danger)":"var(--muted)"};font-size:0.8rem;">${pKey.length>=10?`Is number (${escapeHtml(pKey)}) se koi order nahi mila.`:`10-digit mobile number dalein.`}</p>`;
+const hasWallet = pKey.length>=10 && (Boolean(walletProfiles[pKey]) || (pKey in walletMap));
+const listEl = $("history-orders-list"), badgeEl = $("history-count-badge"), gate = $("history-otp-gate"), passbook = $("history-wallet-passbook");
+if (!orders.length && !hasWallet) {
+badgeEl.textContent = "0 Orders"; gate.classList.add("hidden"); passbook.classList.add("hidden");
+listEl.innerHTML = `<p style="color:${pKey.length>=10?"var(--danger)":"var(--muted)"};font-size:0.8rem;">${pKey.length>=10?`Is number (${escapeHtml(pKey)}) se koi order ya wallet nahi mila.`:`10-digit mobile number dalein.`}</p>`;
 return;
 }
-if (requireOtp && orders[0].otp && unlockedHistoryPhoneKey !== pKey) {
-badgeEl.textContent = `${orders.length} Found (Locked)`; gate.classList.remove("hidden");
+if (requireOtp && orders.length && orders[0].otp && unlockedHistoryPhoneKey !== pKey) {
+badgeEl.textContent = `${orders.length} Found (Locked)`; gate.classList.remove("hidden"); passbook.classList.add("hidden");
 listEl.innerHTML = `<p style="color:var(--muted);font-size:0.8rem;">Privacy ke liye OTP verify karein.</p>`; return;
 }
-gate.classList.add("hidden"); badgeEl.textContent = `${orders.length} Order${orders.length>1?"s":""} • Wallet ₹${getWalletBalance(pKey)}`;
-listEl.innerHTML = orders.map((o,i) => `
+gate.classList.add("hidden");
+const wBal = getWalletBalance(pKey);
+const prof = walletProfiles[pKey] || {};
+badgeEl.textContent = `${orders.length} Order${orders.length===1?"":"s"} • Wallet ₹${wBal}`;
+const txs = walletLedger.filter(t => t.phone === pKey).slice(0, 6);
+passbook.classList.remove("hidden");
+passbook.innerHTML = `
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+<strong>🪙 Wallet Balance: ₹${wBal}</strong>
+<span style="color:#065f46;">${escapeHtml(prof.name || (orders[0] && orders[0].name) || "Customer")} • ${escapeHtml(prof.locality || "")}</span>
+</div>
+${txs.length ? `<div style="margin-top:6px;font-size:0.74rem;color:#064e3b;">${txs.map(t => `• ${t.type} ₹${t.amount} (${escapeHtml(t.note || t.source)})`).join(" | ")}</div>` : ""}`;
+listEl.innerHTML = orders.length ? orders.map((o,i) => `
 <div style="padding:10px 12px;margin-bottom:8px;background:var(--card-subtle);border:1px solid var(--border);border-radius:11px;">
 <div class="summary-line"><div><strong>${escapeHtml(o.orderId || o.id)}</strong> <small style="color:var(--muted);">${escapeHtml(o.date||"")}</small></div><div style="display:flex;gap:6px;"><span class="badge ${o.paid?"badge-ok":"badge-warn"}">${o.paid?"PAID":"DUE"}</span><span class="badge">${escapeHtml(STAGES[o.stage]||"Booked")}</span></div></div>
 <div style="font-size:0.8rem;">${(o.items||[]).map(x=>`${escapeHtml(x.name)}×${Number(x.qty||1)}`).join(", ")}</div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:0.8rem;"><strong>₹${Number(o.total||0)}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-action="trackSpecificHistoryOrder" data-order-id="${escapeHtml(o.orderId || o.id)}">📡 Track</button><button type="button" class="btn-primary btn-sm" data-action="reorderFromHistory" data-hist-phone="${escapeHtml(pKey)}" data-hist-idx="${i}">🔁 Reorder</button></div></div>
-</div>`).join("");
+</div>`).join("") : `<p style="color:var(--muted);font-size:0.8rem;">Wallet active hai, abhi koi order nahi hua.</p>`;
 }
 
 function renderRepeatedCustomer() {
 const pKey = normalizePhoneKey($("cust-phone").value);
 const matches = pKey.length>=10 ? state.orders.filter(o => normalizePhoneKey(o.phone)===pKey) : [];
-const match = matches[0] || null;
+const prof = pKey.length>=10 ? walletProfiles[pKey] : null;
+const match = matches[0] || (prof ? { name: prof.name, locality: prof.locality, address: prof.address, gps: "" } : null);
 matchedSamePhoneCustomer = match || null;
 $("repeat-cust-wrap").classList.toggle("hidden", !match);
 if (match) {
 const wBal = getWalletBalance(pKey);
-$("same-no-autofill-label").textContent = `✅ Repeat Customer (${matches.length} orders): ${match.name} • Wallet ₹${wBal}`;
+$("same-no-autofill-label").textContent = matches.length
+? `✅ Repeat Customer (${matches.length} orders): ${match.name} • Wallet ₹${wBal}`
+: `🪙 Wallet Customer Found: ${match.name} • Wallet ₹${wBal}`;
 }
 renderBasket();
+}
+
+function renderWalletManager() {
+const tbody = $("pos-wallet-tbody");
+const ledgerBody = $("pos-wallet-ledger-tbody");
+const badge = $("wallet-total-customers-badge");
+const filterLbl = $("wallet-ledger-filter-label");
+if (!tbody || !ledgerBody) return;
+const keys = [...new Set([...Object.keys(walletProfiles), ...Object.keys(walletMap)])]
+.map(normalizePhoneKey)
+.filter(k => k.length >= 10);
+const q = walletSearchQuery.trim().toLowerCase();
+const filtered = keys.filter(k => {
+const p = walletProfiles[k] || {};
+return !q || `${k} ${p.name || ""} ${p.locality || ""}`.toLowerCase().includes(q);
+});
+if (badge) badge.textContent = `${keys.length} Wallets`;
+const isOwner = state.role === "owner";
+tbody.innerHTML = filtered.length ? filtered.map(k => {
+const p = walletProfiles[k] || {};
+const bal = getWalletBalance(k);
+const ordCount = state.orders.filter(o => normalizePhoneKey(o.phone) === k).length;
+return `
+<tr>
+<td><strong>${escapeHtml(p.name || "Customer")}</strong></td>
+<td>${escapeHtml(k)}<br><span class="badge">${escapeHtml(p.locality || "Jamshedpur")}</span></td>
+<td><strong style="color:var(--primary-dark);">₹${bal}</strong></td>
+<td>${ordCount}</td>
+<td>
+<button class="btn-outline btn-sm" data-action="filterWalletLedger" data-phone="${escapeHtml(k)}">📜 Ledger</button>
+${isOwner ? `
+<button class="btn-success btn-sm" data-action="walletCreditPrompt" data-phone="${escapeHtml(k)}">+ Add</button>
+<button class="btn-warn btn-sm" data-action="walletDebitPrompt" data-phone="${escapeHtml(k)}">− Deduct</button>
+<button class="btn-primary btn-sm" data-action="walletSetPrompt" data-phone="${escapeHtml(k)}">Set ₹</button>
+` : `<span class="badge badge-warn">View Only</span>`}
+</td>
+</tr>`;
+}).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No customer wallets found.</td></tr>`;
+
+const txRows = selectedWalletFilterPhone
+? walletLedger.filter(t => t.phone === selectedWalletFilterPhone)
+: walletLedger;
+if (filterLbl) filterLbl.textContent = selectedWalletFilterPhone ? `Phone: ${selectedWalletFilterPhone}` : "All Customers";
+ledgerBody.innerHTML = txRows.length ? txRows.slice(0, 60).map(t => `
+<tr>
+<td><small>${escapeHtml(new Date(Number(t.createdAt || 0)).toLocaleString("en-IN"))}</small></td>
+<td>${escapeHtml(t.phone)}</td>
+<td><span class="badge ${t.type==="CREDIT"?"badge-ok":t.type==="DEBIT"?"badge-danger":""}">${escapeHtml(t.type)}</span></td>
+<td><strong>₹${Number(t.amount || 0)}</strong></td>
+<td>${escapeHtml(t.source || "")}</td>
+<td>${escapeHtml(t.note || "")}</td>
+<td>${escapeHtml(t.createdBy || "")}</td>
+</tr>`).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No wallet transactions yet.</td></tr>`;
 }
 
 function renderRiderDuty() {
@@ -2199,6 +2472,7 @@ showPosDeliveredAlert(o);
 function renderPOS() {
 $("pos-role-label").textContent = state.role.toUpperCase();
 renderIntakeBookings();
+renderWalletManager();
 const delB = $("pos-delivered-banner");
 if (delB && delB.dataset.orderId && dismissedDeliveredIds.has(String(delB.dataset.orderId))) hideDeliveredBanner();
 const isOwner = state.role === "owner";
@@ -2348,21 +2622,19 @@ return showToast("😂 Ye number se FIRST20 pehle use ho chuka hai!", "error");
 }
 if ((b.total + b.walletUsed)<MIN_ORDER_AMOUNT) return showToast(`Min order ₹${MIN_ORDER_AMOUNT} zaroori hai.`,"error");
 if (!name||!phone) return showToast("Name aur Phone dalein.","warn");
-const isRepeat = state.orders.some(o => normalizePhoneKey(o.phone) === normalizePhoneKey(phone));
-const walletEarned = isRepeat ? REPEAT_WALLET_BONUS : 0;
-if (b.walletUsed > 0) adjustWalletBalance(phone, -b.walletUsed);
-if (walletEarned > 0) adjustWalletBalance(phone, walletEarned);
 state.orderSeq++; save("dah_v6_order_seq",state.orderSeq);
 const oid = `DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
-const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", riderLiveGpsUpdatedAt:0, riderLiveGpsUpdatedAtIso:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), promoCode: state.promoApplied ? "FIRST20" : "", express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, walletEarned, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
+const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", riderLiveGpsUpdatedAt:0, riderLiveGpsUpdatedAtIso:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), promoCode: state.promoApplied ? "FIRST20" : "", express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, walletEarned:0, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
 state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",state.orders);
+ensureCustomerWallet({ phone, name, locality: ord.locality, address: ord.address, source: "ORDER_BOOKING" });
+if (b.walletUsed > 0) adjustWalletBalance(phone, -b.walletUsed, { name, locality: ord.locality, address: ord.address, source: "POS_REDEEM", note: `Order ${oid}`, createdBy: "customer" });
 if (state.promoApplied && ord.disc > 0) markFirst20Used(phone);
 getValidFirebaseIdToken().then(tok => { if (tok) pushOrderToFirebase(ord); else pushIntakeBookingToFirebase(ord); });
 broadcast("orders_updated");
 knownOrderIds.add(ord.id); alertedCustomerSigs.add(`${normalizeIdKey(oid)}|0|0`);
 $("track-input").value=ord.id; renderTrackedOrder(false); $("btn-copy-sync").classList.remove("hidden");
 playAlertBeep(880, 0.22);
-showToast(walletEarned > 0 ? `✅ Order ${ord.id} booked! +₹${walletEarned} Repeat Wallet Credit!` : `✅ Order ${ord.id} booked!`);
+showToast(`✅ Order ${ord.id} booked! Wallet synced.`);
 if (act==="bookWhatsApp") {
 const itemsText = (ord.items || []).map(i => `${i.name} × ${i.qty}`).join(", ") || "Custom";
 const defectsText = ord.garmentNotes && Object.keys(ord.garmentNotes).length
@@ -2384,6 +2656,42 @@ defectsText ? `Garment Notes: ${defectsText}` : "",
 window.open(`https://wa.me/919097037207?text=${encodeURIComponent(lines.join("\n"))}`,"_blank");
 }
 state.basket=[]; state.promoApplied=false; if ($("use-wallet-credit")) $("use-wallet-credit").checked = false; $("cust-notes").value=""; renderCatalog(); renderBasket(); renderRepeatedCustomer();
+} else if (act==="addPosCustomerWallet") {
+const name = ($("new-wallet-cust-name").value || "").trim();
+const phone = ($("new-wallet-cust-phone").value || "").trim();
+const locality = ($("new-wallet-cust-locality").value || "Kadma").trim();
+const bal = Math.max(0, Number($("new-wallet-cust-bal").value || 0));
+const pKey = normalizePhoneKey(phone);
+if (!name || pKey.length < 10) return showToast("Customer name aur 10-digit mobile dalein.", "warn");
+ensureCustomerWallet({ phone: pKey, name, locality, source: "POS_ADD_CUSTOMER", initialBalance: bal });
+if (bal > 0) {
+recordWalletTx({ phone: pKey, type: "CREDIT", amount: bal, source: "OWNER_OPENING", note: "Opening balance at POS add", createdBy: state.role || "owner" });
+}
+$("new-wallet-cust-name").value = ""; $("new-wallet-cust-phone").value = ""; $("new-wallet-cust-bal").value = "0";
+renderWalletManager(); renderRepeatedCustomer();
+showToast(`✅ ${name} wallet ready (₹${getWalletBalance(pKey)})`);
+} else if (act==="filterWalletLedger") {
+const p = btn.dataset.phone || "";
+selectedWalletFilterPhone = selectedWalletFilterPhone === p ? "" : p;
+renderWalletManager();
+} else if (act==="walletCreditPrompt" || act==="walletDebitPrompt" || act==="walletSetPrompt") {
+const phone = btn.dataset.phone;
+const mode = act==="walletCreditPrompt" ? "credit" : act==="walletDebitPrompt" ? "debit" : "set";
+const cur = getWalletBalance(phone);
+const rawAmt = await asyncPrompt(
+mode==="credit" ? `Kitna balance ADD karna hai? (Current: ₹${cur})` : mode==="debit" ? `Kitna balance DEDUCT karna hai? (Current: ₹${cur})` : `Naya Wallet Balance SET karein (Current: ₹${cur})`,
+`Owner Wallet — ${phone}`,
+"Amount in ₹",
+"number",
+mode==="set" ? String(cur) : "50"
+);
+if (rawAmt === null) return;
+const note = await asyncPrompt("Reason / Note (optional):", "Wallet Audit Note", "e.g. Loyalty credit / advance", "text", "Owner adjustment");
+if (applyOwnerWalletOperation({ phone, mode, amount: Number(rawAmt), note: note || "" })) {
+renderWalletManager(); renderRepeatedCustomer();
+if (unlockedHistoryPhoneKey === normalizePhoneKey(phone)) renderMyOrderHistory(phone, false);
+showToast(`✅ Wallet updated for ${phone}: ₹${getWalletBalance(phone)}`);
+}
 } else if (act==="approveIntake") {
 await approveIntakeBooking(btn.dataset.intakeId);
 } else if (act==="rejectIntake") {
@@ -2396,7 +2704,7 @@ navigator.clipboard?.writeText(code).then(()=>showToast("Sync code copied!")).ca
 else if (act==="trackOrder") renderTrackedOrder(true);
 else if (act==="trackSpecificHistoryOrder") { $("track-input").value=btn.dataset.orderId; renderTrackedOrder(true); $("track-input").scrollIntoView({behavior:"smooth"}); }
 else if (act==="loadMyOrderHistory") renderMyOrderHistory($("history-phone-input").value||$("cust-phone").value, true);
-else if (act==="hideMyOrderHistory") { $("history-orders-list").innerHTML=""; $("history-otp-gate").classList.add("hidden"); $("history-count-badge").textContent="0 Orders"; }
+else if (act==="hideMyOrderHistory") { $("history-orders-list").innerHTML=""; $("history-otp-gate").classList.add("hidden"); $("history-wallet-passbook").classList.add("hidden"); $("history-count-badge").textContent="0 Orders"; }
 else if (act==="sendHistoryOtpWA") {
 const pKey=normalizePhoneKey($("history-phone-input").value), ord=state.orders.find(o=>normalizePhoneKey(o.phone)===pKey);
 if (!ord) return showToast("Order nahi mila.","warn");
@@ -2516,7 +2824,7 @@ if(p===null) return;
 if(p===state.pins.owner){state.role="owner";renderPOS();showToast("Switched to Owner");}
 else showToast("Galat Owner PIN","error");
 } else if (act==="lockPOS") { state.role=null; $("pos-gate").classList.remove("hidden"); $("pos-dashboard").classList.add("hidden"); }
-else if (act==="posSubTab") { ["orders","quotes","sync","rider","finance","settings"].forEach(k=>{ $("pos-sub-"+k).classList.toggle("hidden",k!==btn.dataset.sub); $("subbtn-"+k).classList.toggle("active",k===btn.dataset.sub); }); }
+else if (act==="posSubTab") { ["orders","wallets","quotes","sync","rider","finance","settings"].forEach(k=>{ $("pos-sub-"+k).classList.toggle("hidden",k!==btn.dataset.sub); $("subbtn-"+k).classList.toggle("active",k===btn.dataset.sub); }); if (btn.dataset.sub==="wallets") renderWalletManager(); }
 else if (act==="filterOrders") { state.orderFilter=btn.dataset.filter; document.querySelectorAll(".filter-pill").forEach(p=>p.classList.toggle("active",p.dataset.filter===state.orderFilter)); renderPOS(); }
 else if (act==="editOrder") { openEditOrderModal(Number(btn.dataset.idx)); }
 else if (act==="closeEditOrderModal") { $("edit-order-modal").classList.add("hidden"); }
@@ -2535,6 +2843,7 @@ o.paid = Boolean($("edit-order-paid").checked);
 o.payMode = o.paid ? (o.payMode || "UPI") : "";
 o.stage = Number($("edit-order-stage").value || 0);
 o.status = STAGES[o.stage] || "Booked";
+ensureCustomerWallet({ phone: o.phone, name: o.name, locality: o.locality, address: o.address, source: "ORDER_EDIT" });
 save("dah_v6_orders", state.orders);
 pushOrderToFirebase(o);
 broadcast("orders_updated");
@@ -2583,7 +2892,7 @@ else if (act==="resetGarmentRates") { state.garments=DEFAULT_GARMENTS.slice(); s
 else if (act==="updatePINs") { state.pins={staff:$("cfg-staff-pin").value.trim()||"1111",owner:$("cfg-owner-pin").value.trim()||"1234"}; save("dah_v6_pins",state.pins); pushConfigToFirebase("pins",state.pins); broadcast("config_updated"); showToast("PINs updated & synced!"); }
 else if (act==="addRiderEntry") { const entry=formatRiderDisplay({name:$("new-rider-name").value.trim(),phone:$("new-rider-phone").value.trim(),vehicle:$("new-rider-vehicle").value.trim().toUpperCase()}); if(!entry) return; state.riders.push(entry); save("dah_v6_riders",state.riders); pushConfigToFirebase("riders",state.riders); broadcast("config_updated"); $("new-rider-name").value=""; $("new-rider-phone").value=""; $("new-rider-vehicle").value=""; renderPOS(); }
 else if (act==="delRiderEntry") { state.riders.splice(Number(btn.dataset.idx),1); save("dah_v6_riders",state.riders); pushConfigToFirebase("riders",state.riders); broadcast("config_updated"); renderPOS(); }
-else if (act==="downloadJSON") { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({...state,wallet:walletMap},null,2)],{type:"application/json"})); a.download="DryAtHome_Backup.json"; a.click(); }
+else if (act==="downloadJSON") { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({...state,wallet:walletMap,walletProfiles,walletLedger},null,2)],{type:"application/json"})); a.download="DryAtHome_Backup.json"; a.click(); }
 else if (act==="exportDailyProfitXLS" || act==="exportXLS") {
 const esc = v => String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const dlXls = (filename, htmlTable) => {
@@ -2618,7 +2927,7 @@ dlXls(`DryAtHome_Full_Report_${new Date().toISOString().slice(0,10)}.xls`, ordTb
 else if (act==="importSync"||act==="pasteAndSync") {
 const imp = raw => {
 const ms=[...String(raw).matchAll(/DAH_SYNC:([A-Za-z0-9+/=_-]+)/g)].map(m=>m[1]);
-let c=0; (ms.length?ms:[raw]).forEach(part=>{try{const o=JSON.parse(decodeURIComponent(escape(atob(part.replace(/-/g,"+").replace(/_/g,"/")))));if(o&&o.id&&!state.orders.some(x=>x.id===o.id)){state.orders.unshift(o);pushOrderToFirebase(o);c++;}}catch{}});
+let c=0; (ms.length?ms:[raw]).forEach(part=>{try{const o=JSON.parse(decodeURIComponent(escape(atob(part.replace(/-/g,"+").replace(/_/g,"/")))));if(o&&o.id&&!state.orders.some(x=>x.id===o.id)){state.orders.unshift(o);ensureCustomerWallet({phone:o.phone,name:o.name,locality:o.locality,address:o.address,source:"SYNC_IMPORT"});pushOrderToFirebase(o);c++;}}catch{}});
 if(c){save("dah_v6_orders",state.orders);renderPOS();showToast(`Imported ${c} order(s)!`);}
 };
 if(act==="importSync") imp($("sync-textarea").value);
@@ -2655,6 +2964,7 @@ showToast("😂 Is number se FIRST20 pehle use ho chuka hai!", "error");
 }
 if (e.target.id==="catalog-search") { state.catalogQuery=e.target.value; renderCatalog(); }
 if (e.target.id==="pos-order-search") { state.orderSearch=e.target.value; renderPOS(); }
+if (e.target.id==="wallet-search-input") { walletSearchQuery=e.target.value; renderWalletManager(); }
 });
 document.addEventListener("change", e => {
 const el=e.target;
@@ -2681,6 +2991,8 @@ if(Array.isArray(data.orders)) state.orders=data.orders;
 if(Array.isArray(data.expenses)) state.expenses=data.expenses;
 if(data.riderSettlements && typeof data.riderSettlements==="object") state.riderSettlements=data.riderSettlements;
 if(data.wallet && typeof data.wallet==="object") { walletMap = data.wallet; save(WALLET_KEY, walletMap); }
+if(data.walletProfiles && typeof data.walletProfiles==="object") { walletProfiles = data.walletProfiles; save(WALLET_PROFILES_KEY, walletProfiles); }
+if(Array.isArray(data.walletLedger)) { walletLedger = data.walletLedger; save(WALLET_LEDGER_KEY, walletLedger); }
 if(Number.isFinite(Number(data.orderSeq))) state.orderSeq=Number(data.orderSeq);
 state.role=preservedRole; state.loggedRider=preservedRider; state.basket=preservedBasket; state.lastOrderForSync=preservedLastSync;
 save("dah_v6_shop",state.shop); save("dah_v7_garments",state.garments); save("dah_v7_quotes",state.quotes);
@@ -2726,7 +3038,7 @@ $("pos-gate").classList.toggle("hidden", unlocked); $("pos-dashboard").classList
 switchMainSection("pos"); $("pos-pin-input")?.focus();
 });
 
-if (syncChannel) syncChannel.onmessage=(ev)=>{ const type=ev&&ev.data&&ev.data.type; if(type==="config_updated"){ state.shop=load("dah_v6_shop",state.shop); state.garments=load("dah_v7_garments",state.garments); state.quotes=load("dah_v7_quotes",state.quotes); state.logo=load("dah_v6_logo",state.logo); state.riders=load("dah_v6_riders",state.riders); state.pins=load("dah_v6_pins",state.pins); renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); } walletMap=load(WALLET_KEY,walletMap); state.orders=load("dah_v6_orders",state.orders); scanOrdersForAlerts(state.orders); if(state.role)renderPOS(); if(state.loggedRider)renderRiderDuty(); if(unlockedHistoryPhoneKey)renderMyOrderHistory(unlockedHistoryPhoneKey,false); };
+if (syncChannel) syncChannel.onmessage=(ev)=>{ const type=ev&&ev.data&&ev.data.type; if(type==="config_updated"){ state.shop=load("dah_v6_shop",state.shop); state.garments=load("dah_v7_garments",state.garments); state.quotes=load("dah_v7_quotes",state.quotes); state.logo=load("dah_v6_logo",state.logo); state.riders=load("dah_v6_riders",state.riders); state.pins=load("dah_v6_pins",state.pins); renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); } walletMap=load(WALLET_KEY,walletMap); walletProfiles=load(WALLET_PROFILES_KEY,walletProfiles); walletLedger=load(WALLET_LEDGER_KEY,walletLedger); state.orders=load("dah_v6_orders",state.orders); scanOrdersForAlerts(state.orders); if(state.role)renderPOS(); if(state.loggedRider)renderRiderDuty(); if(unlockedHistoryPhoneKey)renderMyOrderHistory(unlockedHistoryPhoneKey,false); };
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("btn-install-app").classList.remove("hidden");});
 const updNet=()=>{ $("net-status").classList.toggle("offline",!navigator.onLine); $("net-status-text").textContent=navigator.onLine?"Online":"Offline Mode"; };
 updNet();
@@ -2755,3 +3067,4 @@ setTimeout(closeSplash, 2600);
 </script>
 </body>
 </html>
+```
