@@ -299,6 +299,15 @@ body.printing-tags .garment-tag-card:last-child { page-break-after: auto; break-
 @media print {
 body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 }
+
+.quick-bundle-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.quick-bundle-chip { background:#fff7ed; border:1px solid #fdba74; color:#9a3412; padding:5px 10px; border-radius:999px; font-size:0.75rem; font-weight:700; }
+.quick-bundle-chip:hover { background:#ffedd5; }
+.dah-fab-wa { position:fixed; right:16px; bottom:84px; z-index:55; background:#16a34a; color:#fff; border-radius:999px; padding:10px 14px; font-size:0.8rem; font-weight:700; text-decoration:none; box-shadow:0 10px 24px rgba(22,163,74,0.32); display:inline-flex; align-items:center; gap:6px; }
+@media (min-width:781px) { .dah-fab-wa { bottom:20px; } }
+.promo-hint-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+.promo-chip { background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; padding:3px 9px; border-radius:999px; font-size:0.72rem; font-weight:700; cursor:pointer; }
+
 </style>
 </head>
 <body>
@@ -432,6 +441,11 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 <button class="fk-cat-chip" data-action="fkCat" data-cat="winter">Winter & Home</button>
 <button class="fk-cat-chip" data-action="fkCat" data-cat="extras">Footwear & Bags</button>
 </div>
+<div class="quick-bundle-bar" id="quick-bundle-bar">
+<button type="button" class="quick-bundle-chip" data-action="applyBundle" data-bundle="office">⚡ Office Week Pack (₹390)</button>
+<button type="button" class="quick-bundle-chip" data-action="applyBundle" data-bundle="winter">❄️ Rajai & Blanket Pack (₹520)</button>
+<button type="button" class="quick-bundle-chip" data-action="applyBundle" data-bundle="wedding">✨ Ethnic / Party Pack (₹410)</button>
+</div>
 <div class="garment-grid" id="garment-grid"></div>
 </div>
 
@@ -457,6 +471,10 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 </div>
 <label style="font-size:0.8rem;font-weight:700;display:block;margin-top:4px;margin-bottom:4px;">Promo Code (1st Order Only)</label>
 <div class="row">
+<div class="promo-hint-row">
+<button type="button" class="promo-chip" data-action="fillPromo" data-code="FIRST20">Use FIRST20 (20% Off)</button>
+<button type="button" class="promo-chip" data-action="fillPromo" data-code="JSR50">JSR50 (Info)</button>
+</div>
 <input type="text" id="promo-code" value="FIRST20" placeholder="Enter Promo Code" style="margin:0;">
 <button class="btn-outline" data-action="applyPromo" style="flex:0.35;">Apply</button>
 </div>
@@ -468,6 +486,16 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 </div>
 <div id="bill-box" style="margin-top:8px;"></div>
 
+<div class="row" style="margin-top:8px;">
+<div>
+<label style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:4px;">Preferred Payment Mode</label>
+<select id="cust-pay-mode" style="margin:0;">
+<option value="UPI / QR at Doorstep">UPI / QR at Doorstep</option>
+<option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+<option value="Wallet + UPI">Wallet + UPI</option>
+</select>
+</div>
+</div>
 <h4 style="margin-top:14px;">📍 Jamshedpur Doorstep Pickup Details</h4>
 <input type="tel" id="cust-phone" placeholder="Mobile Number (10 digits) *">
 <div id="repeat-cust-wrap" class="hidden" style="margin-bottom:8px;padding:8px 10px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;">
@@ -922,6 +950,7 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 </nav>
 
 <div id="toast-wrap" class="toast-wrap no-print" aria-live="polite"></div>
+<a id="dah-fab-wa" class="dah-fab-wa no-print" href="https://wa.me/919097037207?text=Namaste%20Dry%20at%20Home%2C%20mujhe%20pickup%20book%20karna%20hai." target="_blank" rel="noopener">💬 WhatsApp Help</a>
 <footer class="no-print" style="text-align:center;padding:12px 16px 24px;font-size:0.75rem;color:var(--muted);">
 <span id="pos-secret-trigger" style="cursor:pointer;user-select:none;">Dry at Home • Jamshedpur</span>
 </footer>
@@ -2571,6 +2600,26 @@ if (!g) return;
 if (act==="inc") idx>-1?state.basket[idx].qty++:state.basket.push({id:g.id,name:g.en,price:g.price,qty:1});
 else if (idx>-1) { state.basket[idx].qty--; if (state.basket[idx].qty<=0) state.basket.splice(idx,1); }
 renderCatalog(); renderBasket();
+} else if (act==="fillPromo") {
+$("promo-code").value = btn.dataset.code || "FIRST20";
+document.querySelector('[data-action="applyPromo"]')?.click();
+} else if (act==="applyBundle") {
+const bundle = btn.dataset.bundle;
+const map = {
+office: [{id:1,qty:3},{id:2,qty:3}],
+winter: [{id:17,qty:1},{id:15,qty:1}],
+wedding: [{id:6,qty:1},{id:3,qty:1}]
+};
+const pick = map[bundle] || [];
+pick.forEach(p => {
+const g = state.garments.find(x => Number(x.id) === p.id);
+if (!g) return;
+const idx = state.basket.findIndex(b => Number(b.id) === p.id);
+if (idx > -1) state.basket[idx].qty += p.qty;
+else state.basket.push({ id:g.id, name:g.en, price:g.price, qty:p.qty });
+});
+renderCatalog(); renderBasket();
+showToast("🧺 Pack basket mein add ho gaya!");
 } else if (act==="clearBasket") { state.basket=[]; state.promoApplied=false; if ($("use-wallet-credit")) $("use-wallet-credit").checked = false; renderCatalog(); renderBasket(); }
 else if (act==="applyPromo") {
 const code = $("promo-code").value.trim().toUpperCase();
@@ -2615,7 +2664,7 @@ if ((b.total + b.walletUsed)<MIN_ORDER_AMOUNT) return showToast(`Min order ₹${
 if (!name||!phone) return showToast("Name aur Phone dalein.","warn");
 state.orderSeq++; save("dah_v6_order_seq",state.orderSeq);
 const oid = `DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
-const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", riderLiveGpsUpdatedAt:0, riderLiveGpsUpdatedAtIso:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), promoCode: state.promoApplied ? "FIRST20" : "", express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, walletEarned:0, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
+const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", riderLiveGpsUpdatedAt:0, riderLiveGpsUpdatedAtIso:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), promoCode: state.promoApplied ? "FIRST20" : "", express:b.isExpress, paid:false, payMode:($("cust-pay-mode")?.value||"UPI / QR at Doorstep"), items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, walletEarned:0, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
 state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",state.orders);
 ensureCustomerWallet({ phone, name, locality: ord.locality, address: ord.address, source: "ORDER_BOOKING" });
 if (b.walletUsed > 0) adjustWalletBalance(phone, -b.walletUsed, { name, locality: ord.locality, address: ord.address, source: "POS_REDEEM", note: `Order ${oid}`, createdBy: "customer" });
@@ -2953,6 +3002,111 @@ else showInstallGuideModal();
 }
 });
 
+
+
+const GARMENT_ICON_RULES = [
+  { re: /saree|sari|banarasi|silk saree/i, icon: "🥻", cat: "ethnic" },
+  { re: /lehenga|lehnga|ghagra|anarkali|gown/i, icon: "👗", cat: "ethnic" },
+  { re: /sherwani|pagdi|safa|bandhgala/i, icon: "👑", cat: "ethnic" },
+  { re: /kurta|pajama|pyjama|pathani|nehru|modi/i, icon: "🕌", cat: "ethnic" },
+  { re: /salwar|kameez|suit|chunni|odhni|dupatta/i, icon: "👚", cat: "ethnic" },
+  { re: /blouse|choli|top|tunic/i, icon: "👘", cat: "ethnic" },
+  { re: /blazer|coat|waistcoat/i, icon: "🧥", cat: "daily" },
+  { re: /2-piece|3-piece|tuxedo/i, icon: "🤵", cat: "daily" },
+  { re: /shirt|t-shirt|tshirt|polo|uniform/i, icon: "👕", cat: "daily" },
+  { re: /trouser|pant|jeans|denim|shorts|capri|leggings|plazo|palazzo/i, icon: "👖", cat: "daily" },
+  { re: /jacket|hoodie|parka|windcheater/i, icon: "🧤", cat: "winter" },
+  { re: /sweater|cardigan|pullover|shrug|poncho/i, icon: "🧶", cat: "winter" },
+  { re: /shawl|stole|scarf|muffler|muflar/i, icon: "🧣", cat: "winter" },
+  { re: /double blanket|comforter|duvet/i, icon: "🛌", cat: "winter" },
+  { re: /blanket|kambal/i, icon: "🛏️", cat: "winter" },
+  { re: /razai|quilt|dohar/i, icon: "🛋️", cat: "winter" },
+  { re: /bedsheet|pillow|cushion/i, icon: "🪟", cat: "winter" },
+  { re: /curtain|parda/i, icon: "🚪", cat: "winter" },
+  { re: /sofa|cover|carpet|mat/i, icon: "🪑", cat: "winter" },
+  { re: /shoe|shoes|sneaker|boot|sandal|slipper|chappal/i, icon: "👟", cat: "extras" },
+  { re: /bag|handbag|backpack|purse|tote|luggage/i, icon: "🎒", cat: "extras" },
+  { re: /toy|teddy|doll/i, icon: "🧸", cat: "extras" },
+  { re: /tie|cap|hat|gloves|socks/i, icon: "👔", cat: "daily" }
+];
+
+function autoDetectGarmentIconAndCat(enText) {
+  const txt = String(enText || "").trim();
+  if (!txt) return null;
+  for (const rule of GARMENT_ICON_RULES) {
+    if (rule.re.test(txt)) return rule;
+  }
+  return null;
+}
+
+const HINDI_WORD_MAP = {
+  "banarasi":"बनारसी", "saree":"साड़ी", "sari":"साड़ी", "dupatta":"दुपट्टा", "kurta":"कुर्ता",
+  "pajama":"पजामा", "pyjama":"पजामा", "salwar":"सलवार", "kameez":"कमीज़", "suit":"सूट",
+  "lehenga":"लहंगा", "lehnga":"लहंगा", "sherwani":"शेरवानी", "blouse":"ब्लाउज", "choli":"चोली",
+  "shawl":"शॉल", "stole":"स्टोल", "sweater":"स्वेटर", "cardigan":"कार्डिगन", "jacket":"जैकेट",
+  "coat":"कोट", "blazer":"ब्लेज़र", "shirt":"शर्ट", "t-shirt":"टी-शर्ट", "tshirt":"टी-शर्ट",
+  "pant":"पैंट", "trouser":"पैंट", "trousers":"पैंट", "jeans":"जींस", "dhoti":"धोती",
+  "lungi":"लुंगी", "towel":"तौलिया", "bedsheet":"बेडशीट", "blanket":"कंबल", "kambal":"कंबल",
+  "razai":"रजाई", "quilt":"रजाई", "curtain":"पर्दा", "parda":"पर्दा", "sofa":"सोफा",
+  "cover":"कवर", "pillow":"तकिया", "cushion":"कुशन", "carpet":"कालीन", "mat":"मैट",
+  "shoes":"जूते", "shoe":"जूता", "sneakers":"स्नीकर्स", "bag":"बैग", "handbag":"हैंडबैग",
+  "backpack":"बैकपैक", "toy":"टॉय", "soft":"सॉफ्ट", "tie":"टाई", "scarf":"स्कार्फ",
+  "cap":"टोपी", "hat":"टोपी", "socks":"मोजे", "gloves":"दस्ताने", "silk":"सिल्क",
+  "cotton":"कॉटन", "woolen":"ऊनी", "wool":"ऊनी", "velvet":"वेलवेट", "fancy":"फैंसी",
+  "heavy":"भारी", "bridal":"ब्राइडल", "wedding":"वेडिंग", "single":"सिंगल", "double":"डबल",
+  "white":"सफेद", "black":"काला", "red":"लाल", "blue":"नीला", "green":"हरा",
+  "yellow":"पीला", "pink":"गुलाबी", "gold":"गोल्ड", "golden":"गोल्डन", "silver":"सिल्वर",
+  "designer":"डिजाइनर", "embroidery":"कढ़ाई", "embroidered":"कढ़ाई वाला", "zari":"ज़री",
+  "chikankari":"चिकनकारी", "chikan":"चिकन", "organza":"ऑर्गेंजा", "georgette":"जॉर्जेट",
+  "chiffon":"शिफॉन", "linen":"लिनन", "denim":"डेनिम", "leather":"लेदर", "winter":"विंटर",
+  "party":"पार्टी", "wear":"वेयर", "set":"सेट", "piece":"पीस", "2-piece":"2-पीस", "3-piece":"3-पीस",
+  "kids":"बच्चों का", "baby":"बेबी", "men":"मेंस", "mens":"मेंस", "women":"लेडीज", "ladies":"लेडीज",
+  "frock":"फ्रॉक", "gown":"गाउन", "dress":"ड्रेस", "top":"टॉप", "skirt":"स्कर्ट", "plazo":"प्लाजो",
+  "palazzo":"प्लाजो", "leggings":"लेगिंग्स", "chunni":"चुन्नी", "odhni":"ओढ़नी", "pagdi":"पगड़ी",
+  "safa":"साफा", "muflar":"मफलर", "muffler":"मफलर", "hoodie":"हुडी", "track":"ट्रैक", "tracksuit":"ट्रैकसूट",
+  "shorts":"शॉर्ट्स", "bermuda":"बरमूडा", "capri":"कैप्री", "waistcoat":"वेस्टकोट", "nehru":"नेहरू",
+  "modi":"मोदी", "bandhgala":"बंदगला", "pathani":"पठानी", "anarkali":"अनारकली", "ghagra":"घाघरा",
+  "petticoat":"पेटीकोट", "nighty":"नाइटी", "night":"नाइट", "apron":"एप्रन", "table":"टेबल", "cloth":"क्लॉथ",
+  "runner":"रनर", "comforter":"कम्फर्टर", "duvet":"डुवेट", "rajai":"रजाई", "dohar":"दोहर",
+  "shrug":"श्रग", "poncho":"पोंचो", "uniform":"यूनिफॉर्म", "school":"स्कूल", "office":"ऑफिस",
+  "steam":"स्टीम", "press":"प्रेस", "iron":"आयरन", "wash":"वॉश", "dry":"ड्राई", "clean":"क्लीन", "polish":"पॉलिश"
+};
+
+function autoTranslateGarmentToHindi(enText) {
+  if (!enText || !enText.trim()) return "";
+  return enText.trim().split(/(\s+|\/|-|,)/).map(tok => {
+    const low = tok.toLowerCase();
+    return HINDI_WORD_MAP[low] || tok;
+  }).join("");
+}
+
+let hindiAutoTimer = null;
+async function updateGarmentHindiAuto(enVal) {
+  const hiInp = $("new-garment-hi");
+  if (!hiInp) return;
+  // If user manually edited Hindi to something unrelated and not empty, don't overwrite while they edit Hindi directly
+  const localHi = autoTranslateGarmentToHindi(enVal);
+  hiInp.value = localHi;
+
+  // Online Google Input Tools / Transliteration fallback for any remaining English letters
+  if (/[a-zA-Z]/.test(localHi) && navigator.onLine) {
+    clearTimeout(hindiAutoTimer);
+    hindiAutoTimer = setTimeout(async () => {
+      try {
+        const words = enVal.trim().split(/\s+/);
+        const res = await fetch(`https://inputtools.google.com/request?text=${encodeURIComponent(enVal.trim())}&itc=hi-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8`);
+        const data = await res.json();
+        if (data && data[0] === "SUCCESS" && data[1] && data[1][0] && data[1][0][1] && data[1][0][1][0]) {
+          // Only apply if English input hasn't changed dramatically
+          if ($("new-garment-en").value.trim() === enVal.trim()) {
+            hiInp.value = data[1][0][1][0];
+          }
+        }
+      } catch {}
+    }, 300);
+  }
+}
+
 document.addEventListener("input", e => {
 if (e.target.id==="cust-phone") {
 renderRepeatedCustomer();
@@ -2966,6 +3120,16 @@ showToast("😂 Is number se FIRST20 pehle use ho chuka hai!", "error");
 if (e.target.id==="catalog-search") { state.catalogQuery=e.target.value; renderCatalog(); }
 if (e.target.id==="pos-order-search") { state.orderSearch=e.target.value; renderPOS(); }
 if (e.target.id==="wallet-search-input") { walletSearchQuery=e.target.value; renderWalletManager(); }
+if (e.target.id==="new-garment-en") {
+  updateGarmentHindiAuto(e.target.value);
+  const match = autoDetectGarmentIconAndCat(e.target.value);
+  if (match) {
+    const iconInp = $("new-garment-icon");
+    const catSel = $("new-garment-cat");
+    if (iconInp) iconInp.value = match.icon;
+    if (catSel && match.cat) catSel.value = match.cat;
+  }
+}
 });
 document.addEventListener("change", e => {
 const el=e.target;
