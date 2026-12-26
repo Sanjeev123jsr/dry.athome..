@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2054,6 +2053,13 @@ token = await refreshFirebaseIdToken().catch(() => "");
 if (token) { reconnectEventStreamsIfNeeded(token, true); return pushConfigToFirebase(key, value, true); }
 }
 if (!r.ok) showToast(`Config sync error (${r.status})`, "warn");
+if (key === "shop" && value && typeof value === "object") {
+const payload = JSON.stringify(value);
+await Promise.all([
+fetch(withAuthQuery(`${getFirebaseUrl()}/shop_config.json`, token), { method:"PUT", headers:{"Content-Type":"application/json"}, body:payload }).catch(()=>{}),
+fetch(withAuthQuery(`${getFirebaseUrl()}/app_config/shop.json`, token), { method:"PUT", headers:{"Content-Type":"application/json"}, body:payload }).catch(()=>{})
+]);
+}
 } catch {}
 }
 
@@ -3274,4 +3280,3 @@ if (new URLSearchParams(location.search).get("mode")==="rider") switchMainSectio
 </script>
 </body>
 </html>
-```
